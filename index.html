@@ -222,6 +222,7 @@ nav.tab button.on{font-weight:600}
 .azsel{display:flex;align-items:center;gap:10px;border:1px solid #c9a35c;background:light-dark(#fbf3e4,#30261c);border-radius:12px;padding:10px 12px;margin-bottom:14px}
 .azsel .sp b{display:block}.azsel small{color:var(--mut)}.azsel button{border:0;background:none;color:var(--gold);font:600 14px var(--sans,inherit);cursor:pointer}
 #vtop{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:10px;background:#2b1d15;color:#f0d48e;border:1px solid #c9a35c;border-radius:12px;padding:9px 10px 9px 14px}#vtop[hidden]{display:none}#vtop .vt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}#vtop .vt b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vtop small{font-size:11px;letter-spacing:.06em;opacity:.8}#vtop button{flex:none;border:0;background:#c9a35c;color:#2b1d15;border-radius:9px;padding:10px 12px;font:700 13px inherit;cursor:pointer}
+.invc{font:600 34px var(--serif);letter-spacing:.14em;text-align:center;color:#2b1d15;background:#fffaf0;border:1px dashed #c9a35c;border-radius:12px;padding:14px 8px;user-select:all;-webkit-user-select:all}.icinfo{margin:-4px 0 14px;font-size:14px;padding:10px 12px;border-radius:10px;background:#f3ead9}.icinfo.ok{color:#2f6b3a}.icinfo.no{color:#9a2f2f}
 .vbar{display:flex;align-items:center;gap:10px;background:#2b1d15;color:#f0d48e;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px}.vbar .sp{flex:1}.vbar button{border:1px solid #c9a35c;background:none;color:#f0d48e;border-radius:8px;padding:6px 10px;font:600 13px inherit;cursor:pointer}
 .mtog{display:flex;align-items:center;gap:10px;border:0;background:none;padding:8px 0;font:600 15px inherit;color:var(--mut);cursor:pointer}.mtog .sw{width:44px;height:26px;border-radius:13px;background:#d8c8ae;position:relative;transition:background .15s}.mtog .sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}.mtog.on{color:var(--gold)}.mtog.on .sw{background:#8a6a2e}.mtog.on .sw::after{left:21px}.voce.off b{opacity:.6}
 .thumb{width:46px;height:46px;border-radius:10px;object-fit:cover;flex:none;background:#efe3d0;border:1px solid var(--line,#e3d3b8)}
@@ -293,6 +294,8 @@ const SB_URL='https://yovimxjkfdqvcaepefex.supabase.co',SB_KEY='sb_publishable_w
 const URLH=location.hash+'&'+location.search,RECOVERY=/type=recovery/.test(URLH),LINKERR=/error_code=([^&]+)/.exec(URLH);
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const G={oro:'oro',argento:'arg',moneta:'mon',sterline:'mon'},GM={oro:'oro',arg:'argento',mon:'moneta'};
+let pwJust=false,otpEmail='',lazn='',icT=null,INV=null,invT=null;
+const icNorm=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 let D=null,A=null,VOCI=[],LING=[],AV={},CR=[],crq='',selAz=null,regNew=false,azT=null;
 const S={rid:0,ridAg:0,coef:{bonifico:{},cambio:{}},vend:{},ling:{'750':{iva:22,t:{}},'999':{iva:22,t:{}}},riv:{},sem:{oro:[0,0],arg:[0,0],mon:[0,0]},coins:[],cart:{modo:'bonifico',righe:[]},prev:[],users:[],ev:[]};
 const evTxt=d=>d==null?'':typeof d!=='object'?String(d):Object.entries(d).filter(([k,v])=>v!=null&&typeof v!=='object'&&k!=='id').map(([k,v])=>String(v)).join(' · ');
@@ -384,7 +387,7 @@ let aq='';
 const drawA=()=>{const q=aq.trim().toLowerCase();const L=S.prev.filter(p=>p.stato===afilt&&(!q||p.cliente.toLowerCase().includes(q)||p.num.toLowerCase().includes(q)));
  $('#alist').innerHTML=L.length?L.map(p=>`<section class="blk"><div class="pvh" data-open="${p.n}"><div class="sp"><div class="id">${p.num}</div><div class="cl">${esc(p.cliente)}</div></div>
 <div style="text-align:right">${p.stato==='in_attesa'?`<div class="cd num">${svg(I.clock,16)}<span data-cd="${p.n}">${cd(p.scad)}</span></div>`:''}<span class="chip">${stLab[p.stato]}</span></div>
-<span class="chev ${open===p.n?'up':''}">${svg(I.chev,20)}</span><button class="xr" data-x="${p.n}" aria-label="Elimina ${p.num}">×</button></div><div class="bb">
+<span class="chev ${open===p.n?'up':''}">${svg(I.chev,20)}</span>${isAdm()?`<button class="xr" data-x="${p.n}" aria-label="Elimina ${p.num}">×</button>`:''}</div><div class="bb">
 <div class="kv"><span>Collaboratore</span><b>${esc(p.collab)}</b></div><div class="kv"><span>Data e ora</span><b class="num">${dt(p.creato)}</b></div><div class="kv"><span>Modalità</span><b>${p.modo==='cambio'?'Cambio merce':'Bonifico'}</b></div>
 ${p.stato==='chiuso'?`<div class="kv"><span>Chiuso il</span><b class="num">${dt(p.chiuso)}</b></div>`:''}
 ${open===p.n?`<div class="hr"></div>${p.righe.map(x=>`<div class="kv small"><span>${esc(x.n)} · ${p2(x.qty)} ${x.u==='g'?'g':'pz'} × ${eur(x.q)}</span><span class="num" style="color:var(--ink)">${eur(x.val)}</span></div>`).join('')}<div class="hr"></div>`:''}
@@ -447,17 +450,21 @@ ${[['oro','Oro (€/g)'],['arg','Argento (€/g)'],['mon','Monete (€/pezzo)']]
 ${ap('semaforo','Applica semaforo')}`,'full')}
 `};
 const crSt={attiva:'Active',in_attesa:'Pending',sospesa:'Suspended',rifiutata:'Rejected'};
-const crRows=()=>{const q=crq.trim().toLowerCase(),L=CR.filter(a=>!q||(a.nome+' '+a.citta+' '+a.codice).toLowerCase().includes(q));
- return L.length?L.map(a=>`<div class="crrow"><div class="top"><div class="sp"><h3>${esc(a.nome)}</h3><div class="small">${esc(a.citta)} · ${esc(a.cap)} · <b style="color:var(--gold)">${esc(a.codice)}</b></div>${a.referente?`<div class="small">${esc(a.referente)}</div>`:''}${a.email?`<div class="small">${esc(a.email)}</div>`:''}</div><span class="crst ${a.stato}">${crSt[a.stato]||a.stato}</span></div>
+const crRows=()=>{const q=crq.trim().toLowerCase(),L=CR.filter(a=>!q||(a.nome+' '+a.citta+' '+a.codice+' '+(a.piva||'')).toLowerCase().includes(q));
+ return L.length?L.map(a=>`<div class="crrow"><div class="top"><div class="sp"><h3>${esc(a.nome)}</h3><div class="small">${esc(a.citta)} · ${esc(a.cap)} · <b style="color:var(--gold)">${esc(a.codice)}</b></div>${a.referente?`<div class="small">${esc(a.referente)}</div>`:''}${a.email?`<div class="small">${esc(a.email)}</div>`:''}${a.piva||a.telefono?`<div class="small">${a.piva?'P.IVA '+esc(a.piva):''}${a.piva&&a.telefono?' · ':''}${a.telefono?'Tel. '+esc(a.telefono):''}</div>`:''}</div><span class="crst ${a.stato}">${crSt[a.stato]||a.stato}</span></div>
 <div class="crnum"><div><b>${a.utenti}</b>Users</div><div><b>${a.in_attesa}</b>Pending</div><div><b>${a.preventivi}</b>Quotes</div></div>
 <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px">${a.stato==='attiva'?`<button class="btn sm" data-crin="${a.id}">Open app</button><button class="btn sm out" data-cract="${a.id}:sospendi">Suspend</button>`:a.stato==='in_attesa'?`<button class="btn sm" data-cract="${a.id}:attiva">Approve</button><button class="btn sm danger" data-cract="${a.id}:rifiuta">Reject</button><button class="btn sm out" data-crin="${a.id}">Open app</button>`:`<button class="btn sm out" data-cract="${a.id}:riattiva">Reactivate</button><button class="btn sm out" data-crin="${a.id}">Open app</button>`}</div></div>`).join(''):'<p class="mut" style="margin:0">No jewelers found.</p>'};
 V.creator=()=>{const p=CR.filter(a=>a.stato==='in_attesa').length;return`<h1>Creator Console</h1><p class="sub">All jewelers on CarlaOro${p?` · <b style="color:var(--gold)">${p} pending</b>`:''}</p>
 <label class="f"><span>Search</span><input id="crq" value="${esc(crq)}" placeholder="Name, city or code" autocomplete="off"></label>
 <div id="crl">${crRows()}</div>`};
 const sLab={in_attesa:'In attesa',attivo:'Attivo',rifiutato:'Rifiutato',revocato:'Revocato'};
-V.utenti=()=>{const att=S.users.map((u,i)=>[u,i]).filter(([u])=>u.s==='in_attesa'),ok=S.users.map((u,i)=>[u,i]).filter(([u])=>u.s==='attivo'),alt=S.users.map((u,i)=>[u,i]).filter(([u])=>u.s==='revocato'||u.s==='rifiutato');
+const invBox=()=>{if(!INV||new Date(INV.scade_il)<=new Date())return`<button class="btn" data-invnew="1">Genera codice invito</button>${INV?'<p class="small" style="margin:10px 0 0;color:#9a2f2f">Il codice precedente è scaduto.</p>':''}`;const r=Math.max(0,Math.round((new Date(INV.scade_il)-new Date())/1000));return`<div class="invc num">${esc(INV.codice)}</div><div class="small" style="text-align:center;margin:6px 0 14px">Scade tra <b id="invcd">${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}</b></div><div class="g2"><button class="btn" data-invcopy="1">Copia</button><button class="btn out" data-invshare="1">Invia</button></div><button class="lnk" data-invnew="1" style="margin-top:8px">Genera un altro codice</button>`};
+const invTick=()=>{clearInterval(invT);invT=setInterval(()=>{const b=$('#invbox');if(!b){clearInterval(invT);return}if(!INV||new Date(INV.scade_il)<=new Date()){b.innerHTML=invBox();clearInterval(invT);return}const r=Math.round((new Date(INV.scade_il)-new Date())/1000),e=$('#invcd');if(e)e.textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0')},1000)};
+const invTxt=()=>`Registrati su CarlaOro: ${location.origin}${location.pathname}\nPremi "Registrati" → "Ho un codice invito" e scrivi: ${INV.codice}\n(Il codice vale 10 minuti)`;
+V.utenti=()=>{setTimeout(()=>{if(INV)invTick()},0);const att=S.users.map((u,i)=>[u,i]).filter(([u])=>u.s==='in_attesa'),ok=S.users.map((u,i)=>[u,i]).filter(([u])=>u.s==='attivo'),alt=S.users.map((u,i)=>[u,i]).filter(([u])=>u.s==='revocato'||u.s==='rifiutato');
  const ur=([u,i],btns)=>`<div class="urow"><b>${esc(u.n)}</b><div class="small">${esc(u.e)}</div><div class="small" style="color:var(--gold);font-weight:600">${u.r==='amministratore'?'Amministratore':'Collaboratore'}</div>${btns?`<div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">${btns}</div>`:''}</div>`;
  return`<h1>Amministrazione utenti</h1><div style="height:12px"></div>
+${blk('Codice invito per nuovo dipendente',`<p class="small" style="margin-top:0">Genera un codice e mandalo al dipendente: si registra con quello ed entra subito come collaboratore. Vale <b>10 minuti</b> e si usa una sola volta.</p><div id="invbox">${invBox()}</div>`)}
 ${blk(`Richieste in attesa (${att.length})`,att.length?att.map(x=>ur(x,`<button class="btn sm" data-us="${x[1]}:attivo">Autorizza</button><button class="btn sm out" data-auth="${x[1]}">Promuovi ad amministratore</button><button class="btn sm danger" data-us="${x[1]}:rifiutato">Rifiuta</button>`)).join(''):'<p class="mut" style="margin:0">Nessuna richiesta in attesa.</p>')}
 ${blk(`Collaboratori attivi (${ok.length})`,ok.map(x=>ur(x,x[0].id===me.id?'':`${x[0].r==='collaboratore'?`<button class="btn sm out" data-role="${x[1]}:amministratore">Promuovi ad amministratore</button>`:`<button class="btn sm out" data-role="${x[1]}:collaboratore">Rendi collaboratore</button>`}<button class="btn sm danger" data-us="${x[1]}:revocato">Revoca</button>`)).join(''))}
 ${alt.length?blk(`Revocati o rifiutati (${alt.length})`,alt.map(x=>ur(x,`<button class="btn sm out" data-us="${x[1]}:attivo">Riattiva</button>`)).join('')):''}
@@ -511,17 +518,21 @@ const drawLogin=()=>{const L=$('#lbox');const seg='';const tabs=`<div class="lta
 ${azPick('Gioielleria')}<label class="f"><span>Email</span><input id="le" type="email" inputmode="email" autocomplete="username" autocapitalize="off" placeholder="nome@esempio.it"></label>
 ${pwf('lp','Password','current-password','La tua password')}<div class="lerr" id="lerr" hidden></div>
 <button class="lbtn" id="doLogin">Accedi</button><button class="lnk" id="forgot">Password dimenticata?</button>`;
- else if(lmode==='reg')body=`${seg}<div class="lt">Crea il tuo account</div>${orn}<p class="ls">${regNew?'La gioielleria sarà attivata dopo la verifica,<br>e tu ne sarai l\'amministratore':'La richiesta arriva all\'amministratore<br>della gioielleria, che la autorizza'}</p>
-<div class="seg rs"><button data-rs="old" class="${regNew?'':'on'}">Scegli gioielleria</button><button data-rs="new" class="${regNew?'on':''}">Nuova gioielleria</button></div>
-${regNew?'':azPick('Gioielleria di appartenenza')}
-${regNew?`<b style="display:block;margin-bottom:10px">La gioielleria</b><label class="f"><span>Nome gioielleria</span><input id="an" autocapitalize="words" placeholder="Es. Gioielleria Rossi"></label><label class="f"><span>Città</span><input id="ac" autocapitalize="words"></label><label class="f"><span>CAP</span><input id="ap" inputmode="numeric" maxlength="5"></label><label class="f"><span>Email della gioielleria</span><input id="ae" type="email" inputmode="email" autocapitalize="off"><small style="display:block;margin-top:5px;opacity:.7;font-size:12px;line-height:1.35">Può essere uguale o diversa dalla tua email personale: sono due cose separate.</small></label><div class="hr" style="margin:6px 0 14px"></div><b style="display:block;margin-bottom:10px">Il tuo profilo</b>`:''}
+ else if(lmode==='reg')body=`${seg}<div class="lt">Crea il tuo account</div>${orn}<p class="ls">${regNew?'La gioielleria sarà attivata dopo la verifica,<br>e tu ne sarai l\'amministratore':'Scrivi il codice invito che ti ha dato<br>l\'amministratore della tua gioielleria'}</p>
+<div class="seg rs"><button data-rs="old" class="${regNew?'':'on'}">Ho un codice invito</button><button data-rs="new" class="${regNew?'on':''}">Nuova gioielleria</button></div>
+${regNew?'':`<label class="f"><span>Codice invito</span><input id="ic" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX" maxlength="12" style="letter-spacing:.12em;font-weight:600;text-transform:uppercase"><small style="display:block;margin-top:5px;opacity:.7;font-size:12px">Vale 10 minuti e si usa una sola volta.</small></label><div class="icinfo" id="icinfo" hidden></div>`}
+${regNew?`<b style="display:block;margin-bottom:10px">La gioielleria</b><label class="f"><span>Ragione sociale</span><input id="an" autocapitalize="words" placeholder="Es. Gioielleria Rossi S.r.l."></label><label class="f"><span>Partita IVA</span><input id="av" inputmode="numeric" maxlength="13" placeholder="11 cifre"></label><label class="f"><span>CAP</span><input id="ap" inputmode="numeric" maxlength="5"></label><label class="f"><span>Città</span><input id="ac" autocapitalize="words"></label><label class="f"><span>Telefono</span><input id="at" type="tel" inputmode="tel" autocomplete="off" placeholder="Es. 0922 123456"></label><label class="f"><span>Email della gioielleria</span><input id="ae" type="email" inputmode="email" autocapitalize="off"><small style="display:block;margin-top:5px;opacity:.7;font-size:12px;line-height:1.35">Può essere uguale o diversa dalla tua email personale: sono due cose separate.</small></label><div class="hr" style="margin:6px 0 14px"></div><b style="display:block;margin-bottom:10px">Il tuo profilo</b>`:''}
 <div class="g2"><label class="f"><span>Nome</span><input id="rn" autocomplete="given-name" autocapitalize="words"></label><label class="f"><span>Cognome</span><input id="rc" autocomplete="family-name" autocapitalize="words"></label></div>
 <label class="f"><span>Email</span><input id="re" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="nome@esempio.it"></label>
 ${pwf('rp','Password','new-password','Almeno 8 caratteri')}${pwf('rp2','Conferma password','new-password','Ripeti la password')}
-<div class="lerr" id="lerr" hidden></div><button class="lbtn" id="doReg">Invia richiesta</button>`;
- else body=`<div style="text-align:center"><div class="okc">${svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',32)}</div><div class="lt">Richiesta inviata</div>${orn}
-<p class="ls" style="margin:6px 0 22px">Grazie ${esc(lname)}. ${lnew?'Conferma la tua email: la gioielleria sarà attiva dopo la verifica, e tu ne sarai l\'amministratore.':'Conferma la tua email: potrai accedere appena l\'amministratore della gioielleria avrà autorizzato il tuo account.'}</p><button class="lbtn ghost" data-lm="in">Torna all'accesso</button></div>`;
- L.innerHTML=`<img class="logo" src="logo.png" alt="CARLAORO">${lmode!=='sent'?tabs:''}<div class="lcard">${body}</div>
+<div class="lerr" id="lerr" hidden></div><button class="lbtn" id="doReg">${regNew?'Invia richiesta':'Crea account'}</button>`;
+ else if(lmode==='otp')body=`<div class="lt">Codice di sicurezza</div>${orn}<p class="ls">Ti abbiamo inviato un codice via email a<br><b>${esc(otpEmail)}</b></p>
+<label class="f"><span>Codice ricevuto</span><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="000000" style="letter-spacing:.3em;font-size:22px;text-align:center;font-weight:600"></label><div class="lerr" id="lerr" hidden></div>
+<button class="lbtn" id="doOtp">Verifica ed entra</button><button class="lnk" id="otpResend">Non è arrivato? Invia di nuovo</button><button class="lnk" data-otpno="1">Annulla</button>
+<p class="small" style="text-align:center;margin-top:10px;opacity:.75">Controlla anche nella posta indesiderata. Il codice vale pochi minuti.</p>`;
+ else body=`<div style="text-align:center"><div class="okc">${svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',32)}</div><div class="lt">${lnew?'Richiesta inviata':'Account creato'}</div>${orn}
+<p class="ls" style="margin:6px 0 22px">Grazie ${esc(lname)}. ${lnew?'Conferma la tua email: la gioielleria sarà attiva dopo la verifica, e tu ne sarai l\'amministratore.':'Conferma la tua email aprendo il link che ti è arrivato, poi accedi scegliendo '+esc(lazn||'la tua gioielleria')+'.'}</p><button class="lbtn ghost" data-lm="in">Torna all'accesso</button></div>`;
+ L.innerHTML=`<img class="logo" src="logo.png" alt="CARLAORO">${lmode!=='sent'&&lmode!=='otp'?tabs:''}<div class="lcard">${body}</div>
 <p class="foot">CarlaOro</p>`};
 const lerr=m=>{const e=$('#lerr');e.hidden=false;e.innerHTML=svg('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>',18)+'<span></span>';e.lastChild.textContent=m};
 const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
@@ -529,8 +540,12 @@ const showLogin=()=>{lmode='in';regNew=false;try{selAz=JSON.parse(localStorage.g
 const enter=()=>{$('#login').hidden=true;go0('vendita');const k=S.users.filter(x=>x.s==='in_attesa').length;if(me.r==='amministratore'&&k)toast(k===1?'1 nuova richiesta di accesso':k+' nuove richieste di accesso',['Vedi','utenti'])};
 const afterAuth=async()=>{const{data:{user}}=await sb.auth.getUser();if(!user){showLogin();return}
  let p=null;try{p=await rpc('c3_mio')}catch(e){}
- const out=async m=>{await sb.auth.signOut();showLogin();lerr(m)};
+ const out=async m=>{pwJust=false;await sb.auth.signOut();showLogin();lerr(m)};
  if(!p)return out('Profilo non trovato. Contatta l\'amministratore.');
+ if(p.f2_serve&&!p.f2_ok){
+  if(pwJust){pwJust=false;try{await rpc('c3_2fa_passo1');otpEmail=user.email;const{error}=await sb.auth.signInWithOtp({email:user.email,options:{shouldCreateUser:false}});if(error)throw error;lmode='otp';drawLogin();$('#login').hidden=false;setTimeout(()=>$('#otp')?.focus(),200)}catch(err){return out('Invio del codice non riuscito: '+(err.message||'riprova tra un minuto'))}return}
+  try{await rpc('c3_2fa_passo2');p=await rpc('c3_mio')}catch(e){}
+  if(!p||!p.f2_ok)return out('Per sicurezza rientra con email e password: ti invieremo un codice via email.')}
  if(!p.creator){
   if(selAz&&p.azienda_id!==selAz.id)return out('Questo account non appartiene a '+selAz.nome+'.');
   if(p.az_stato==='in_attesa')return out('La tua gioielleria è in attesa di approvazione.');
@@ -609,18 +624,31 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(t.id==='fsend'){const em=$('#fe').value.trim().toLowerCase();if(!emailOk(em)){$('#fe').classList.add('err');return}busy(t,true);const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});unmodal();toast(error?'Invio non riuscito: '+error.message:'Se l\'email è registrata, ti arriva il link');return}
  if(t.id==='npsave'){const a=$('#np1').value,b=$('#np2').value;if(a.length<8){toast('Almeno 8 caratteri');return}if(a!==b){toast('Le due password non coincidono');return}busy(t,true);const{error}=await sb.auth.updateUser({password:a});if(error){busy(t,false);toast(error.message);return}unmodal();toast('Password aggiornata');history.replaceState(null,'',location.pathname);afterAuth();return}
  if(t.id==='doLogin'){const e=$('#le').value.trim().toLowerCase(),pw=$('#lp').value;if(!selAz)return lerr('Scegli prima la tua gioielleria.');if(!emailOk(e))return lerr('Scrivi un\'email valida.');if(!pw)return lerr('Scrivi la password.');
-  busy(t,true);const{error}=await sb.auth.signInWithPassword({email:e,password:pw});busy(t,false);
+  busy(t,true);const{error}=await sb.auth.signInWithPassword({email:e,password:pw});busy(t,false);if(!error)pwJust=true;
   if(error){const m=error.message||'';return lerr(/invalid login/i.test(m)?'Email o password non corretti.':/not confirmed/i.test(m)?'Devi prima confermare l\'email: apri il link che ti è arrivato.':'Accesso non riuscito: '+m)}
   await afterAuth();return}
+ if(t.id==='doOtp'){const c=($('#otp').value||'').replace(/\D/g,'');if(c.length<6)return lerr('Scrivi il codice ricevuto via email.');busy(t,true);
+  const{error}=await sb.auth.verifyOtp({email:otpEmail,token:c,type:'email'});if(error){busy(t,false);return lerr(/expired|invalid/i.test(error.message)?'Codice non valido o scaduto. Premi "Invia di nuovo".':'Verifica non riuscita: '+error.message)}
+  try{await rpc('c3_2fa_passo2')}catch(err){busy(t,false);await sb.auth.signOut();lmode='in';drawLogin();return lerr(err.message)}
+  busy(t,false);await afterAuth();return}
+ if(t.id==='otpResend'){busy(t,true);const{error}=await sb.auth.signInWithOtp({email:otpEmail,options:{shouldCreateUser:false}});busy(t,false);if(error)return lerr(/second|rate|seconds/i.test(error.message)?'Aspetta un minuto prima di chiedere un altro codice.':'Invio non riuscito: '+error.message);toast('Nuovo codice inviato');return}
+ if(d.otpno){await sb.auth.signOut();showLogin();return}
+ if(d.invnew){busy(t,true);try{INV=await rpc('c3_invito_nuovo');$('#invbox').innerHTML=invBox();invTick()}catch(err){busy(t,false);toast(err.message)}return}
+ if(d.invcopy){try{await navigator.clipboard.writeText(invTxt());toast('Copiato: incollalo in WhatsApp o in un messaggio')}catch(e){toast('Copia non riuscita: tieni premuto sul codice')}return}
+ if(d.invshare){if(navigator.share){try{await navigator.share({title:'Codice invito CarlaOro',text:invTxt()})}catch(e){}}else{try{await navigator.clipboard.writeText(invTxt());toast('Copiato')}catch(e){}}return}
  if(t.id==='doReg'){const n=$('#rn').value.trim(),c=$('#rc').value.trim(),e=$('#re').value.trim().toLowerCase(),p1=$('#rp').value,p2=$('#rp2').value;
-  if(!selAz&&!regNew)return lerr('Scegli la tua gioielleria, oppure "Nuova gioielleria".');let azd={};
-  if(regNew){const an=$('#an').value.trim(),ac=$('#ac').value.trim(),apc=$('#ap').value.trim(),ae=$('#ae').value.trim().toLowerCase();
-   if(an.length<2)return lerr('Scrivi il nome della gioielleria.');if(ac.length<2)return lerr('Scrivi la città della gioielleria.');if(!/^\d{5}$/.test(apc))return lerr('Il CAP deve avere 5 cifre.');if(!emailOk(ae))return lerr('Scrivi l\'email della gioielleria.');
-   azd={nuova_azienda:{nome:an,citta:ac,cap:apc,email:ae}}}else azd={azienda_id:selAz.id};
+  let azd={};lazn='';
+  if(regNew){const an=$('#an').value.trim(),av=$('#av').value.replace(/\s/g,''),ac=$('#ac').value.trim(),apc=$('#ap').value.trim(),at=$('#at').value.replace(/[\s./-]/g,''),ae=$('#ae').value.trim().toLowerCase();
+   if(an.length<2)return lerr('Scrivi la ragione sociale della gioielleria.');if(!/^\d{11}$/.test(av))return lerr('La partita IVA deve avere 11 cifre.');if(!/^\d{5}$/.test(apc))return lerr('Il CAP deve avere 5 cifre.');if(ac.length<2)return lerr('Scrivi la città della gioielleria.');if(!/^\+?\d{6,15}$/.test(at))return lerr('Scrivi un numero di telefono valido.');if(!emailOk(ae))return lerr('Scrivi l\'email della gioielleria.');
+   azd={nuova_azienda:{nome:an,piva:av,cap:apc,citta:ac,telefono:at,email:ae}}}
+  else{const ic=icNorm($('#ic').value);if(ic.length!==8)return lerr('Scrivi il codice invito (8 caratteri).');azd={invito:ic}}
   if(!n||!c)return lerr('Scrivi nome e cognome.');if(!emailOk(e))return lerr('Scrivi un\'email valida.');
   if(p1.length<8)return lerr('La password deve avere almeno 8 caratteri.');if(p1!==p2)return lerr('Le due password non coincidono.');
-  busy(t,true);const{data,error}=await sb.auth.signUp({email:e,password:p1,options:{data:{nome:n,cognome:c,...azd},emailRedirectTo:location.origin+location.pathname}});busy(t,false);
-  if(error)return lerr(/already|registered/i.test(error.message)?'Esiste già un account con questa email.':'Registrazione non riuscita: '+error.message);
+  busy(t,true);
+  try{if(regNew){const st=await rpc('c3_piva_libera',{p:azd.nuova_azienda.piva});if(st==='esistente'){busy(t,false);return lerr('Gioielleria già esistente: questa partita IVA è già registrata.')}if(st!=='ok'){busy(t,false);return lerr('Partita IVA non valida: controlla le cifre.')}}
+   else{const inf=await rpc('c3_invito_info',{p:azd.invito});if(!inf){busy(t,false);return lerr('Codice invito non valido o scaduto: chiedine uno nuovo all\'amministratore.')}lazn=inf.nome}}catch(err){busy(t,false);return lerr('Controllo non riuscito: '+err.message)}
+  const{data,error}=await sb.auth.signUp({email:e,password:p1,options:{data:{nome:n,cognome:c,...azd},emailRedirectTo:location.origin+location.pathname}});busy(t,false);
+  if(error)return lerr(/already|registered/i.test(error.message)?'Esiste già un account con questa email.':/database error/i.test(error.message)?(regNew?'Registrazione non riuscita: controlla i dati della gioielleria.':'Registrazione non riuscita: il codice invito è scaduto o è già stato usato.'):'Registrazione non riuscita: '+error.message);
   if(data&&data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)return lerr('Esiste già un account con questa email.');
   if(data&&data.session)await sb.auth.signOut();lname=n;lnew=regNew;lmode='sent';drawLogin();return}
  if(d.us||d.auth||d.role){busy(t,true);try{if(d.us){const[i,s]=d.us.split(':');const u=S.users[+i];await rpc('c3_utente',{p_id:u.id,p_azione:s==='attivo'?'autorizza':s==='rifiutato'?'rifiuta':'revoca'});toast(u.n+': '+sLab[s].toLowerCase())}
@@ -632,6 +660,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('#l
 $('#scrim').addEventListener('click',()=>$('#app').classList.remove('menu'));
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')unmodal()});
 document.addEventListener('input',e=>{const t=e.target;t.classList.remove('err');
+ if(t.id==='ic'){const v=icNorm(t.value),box=$('#icinfo');clearTimeout(icT);if(v.length!==8){box.hidden=true;return}icT=setTimeout(async()=>{let inf=null;try{inf=await rpc('c3_invito_info',{p:v})}catch(err){}if(icNorm($('#ic')?.value)!==v)return;box.hidden=false;box.className='icinfo '+(inf?'ok':'no');box.textContent=inf?'✓ Gioielleria: '+inf.nome+(inf.citta?' · '+inf.citta:''):'Codice non valido o scaduto';},300);return}
  if(t.id==='crq'){crq=t.value;$('#crl').innerHTML=crRows();return}
  if(t.id==='azq'){clearTimeout(azT);const q=t.value.trim(),l=$('#azl');if(q.length<3){l.hidden=true;return}
   azT=setTimeout(async()=>{let r=[];try{r=await rpc('c3_cerca_aziende',{q})||[]}catch(er){}if($('#azq')!==t||t.value.trim()!==q)return;
