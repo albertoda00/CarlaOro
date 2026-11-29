@@ -543,7 +543,7 @@ const afterAuth=async()=>{const{data:{user}}=await sb.auth.getUser();if(!user){s
  const out=async m=>{pwJust=false;await sb.auth.signOut();showLogin();lerr(m)};
  if(!p)return out('Profilo non trovato. Contatta l\'amministratore.');
  if(p.f2_serve&&!p.f2_ok){
-  if(pwJust){pwJust=false;try{await rpc('c3_2fa_passo1');otpEmail=user.email;const{error}=await sb.auth.signInWithOtp({email:user.email,options:{shouldCreateUser:false}});if(error)throw error;lmode='otp';drawLogin();$('#login').hidden=false;setTimeout(()=>$('#otp')?.focus(),200)}catch(err){return out('Invio del codice non riuscito: '+(err.message||'riprova tra un minuto'))}return}
+  if(pwJust){pwJust=false;try{await rpc('c3_2fa_passo1');otpEmail=user.email;const{error}=await sb.auth.signInWithOtp({email:user.email,options:{shouldCreateUser:false}});const gia=error&&/seconds|rate|security purposes/i.test(error.message||'');if(error&&!gia)throw error;lmode='otp';drawLogin();$('#login').hidden=false;if(gia)toast('Ti abbiamo già mandato un codice poco fa: usa quello');setTimeout(()=>$('#otp')?.focus(),200)}catch(err){return out('Invio del codice non riuscito: '+(err.message||'riprova tra un minuto'))}return}
   try{await rpc('c3_2fa_passo2');p=await rpc('c3_mio')}catch(e){}
   if(!p||!p.f2_ok)return out('Per sicurezza rientra con email e password: ti invieremo un codice via email.')}
  if(!p.creator){
@@ -630,7 +630,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   const{error}=await sb.auth.verifyOtp({email:otpEmail,token:c,type:'email'});if(error){busy(t,false);return lerr(/expired|invalid/i.test(error.message)?'Codice non valido o scaduto. Premi "Invia di nuovo".':'Verifica non riuscita: '+error.message)}
   try{await rpc('c3_2fa_passo2')}catch(err){busy(t,false);await sb.auth.signOut();lmode='in';drawLogin();return lerr(err.message)}
   busy(t,false);await afterAuth();return}
- if(t.id==='otpResend'){busy(t,true);const{error}=await sb.auth.signInWithOtp({email:otpEmail,options:{shouldCreateUser:false}});busy(t,false);if(error)return lerr(/second|rate|seconds/i.test(error.message)?'Aspetta un minuto prima di chiedere un altro codice.':'Invio non riuscito: '+error.message);toast('Nuovo codice inviato');return}
+ if(t.id==='otpResend'){busy(t,true);const{error}=await sb.auth.signInWithOtp({email:otpEmail,options:{shouldCreateUser:false}});busy(t,false);if(error){const m=(error.message||'').match(/after (\d+) seconds/);return lerr(/second|rate|security purposes/i.test(error.message)?'Puoi chiedere un nuovo codice tra '+(m?m[1]+' secondi':'un minuto')+'. Intanto usa quello già arrivato.':'Invio non riuscito: '+error.message)}toast('Nuovo codice inviato');return}
  if(d.otpno){await sb.auth.signOut();showLogin();return}
  if(d.invnew){busy(t,true);try{INV=await rpc('c3_invito_nuovo');$('#invbox').innerHTML=invBox();invTick()}catch(err){busy(t,false);toast(err.message)}return}
  if(d.invcopy){try{await navigator.clipboard.writeText(invTxt());toast('Copiato: incollalo in WhatsApp o in un messaggio')}catch(e){toast('Copia non riuscita: tieni premuto sul codice')}return}
