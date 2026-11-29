@@ -661,7 +661,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('#l
 $('#scrim').addEventListener('click',()=>$('#app').classList.remove('menu'));
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')unmodal()});
 document.addEventListener('input',e=>{const t=e.target;t.classList.remove('err');
- if(t.id==='otp'){const v=t.value.replace(/\D/g,'');if(v.length===6&&!t.dataset.auto){t.dataset.auto='1';setTimeout(()=>{t.dataset.auto='';$('#doOtp')?.click()},150)}return}
+ if(t.id==='otp'){const v=t.value.replace(/\D/g,'');clearTimeout(window.__otpT);if(v.length>=8)window.__otpT=setTimeout(()=>$('#doOtp')?.click(),150);else if(v.length===6)window.__otpT=setTimeout(()=>{if($('#otp')&&$('#otp').value.replace(/\D/g,'').length===6)$('#doOtp')?.click()},1500);return}
  if(t.id==='ic'){const v=icNorm(t.value),box=$('#icinfo');clearTimeout(icT);if(v.length!==8){box.hidden=true;return}icT=setTimeout(async()=>{let inf=null;try{inf=await rpc('c3_invito_info',{p:v})}catch(err){}if(icNorm($('#ic')?.value)!==v)return;box.hidden=false;box.className='icinfo '+(inf?'ok':'no');box.textContent=inf?'✓ Gioielleria: '+inf.nome+(inf.citta?' · '+inf.citta:''):'Codice non valido o scaduto';},300);return}
  if(t.id==='crq'){crq=t.value;$('#crl').innerHTML=crRows();return}
  if(t.id==='azq'){clearTimeout(azT);const q=t.value.trim(),l=$('#azl');if(q.length<3){l.hidden=true;return}
