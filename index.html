@@ -235,7 +235,8 @@ nav.tab button.on{font-weight:600}
 .crnum{display:flex;gap:18px;margin:10px 0 4px;font-size:13px;color:var(--mut)}.crnum b{display:block;font-size:17px;color:var(--gold)}
 .hint{font-size:13.5px}
 .empty h3{font-weight:500;letter-spacing:.01em}
-.pvh .id{font-weight:500;letter-spacing:.1em;font-size:17px}.pvh .cd{font-weight:500}
+.pvh{flex-wrap:wrap;row-gap:2px}.pvh .id{flex-basis:100%;font-weight:500;letter-spacing:.06em;font-size:15px;white-space:nowrap}
+.pvh .sp{min-width:0}.pvh .cd{font-weight:500}
 .mi .tt{font-weight:500}.prof b{font-weight:500}
 #side .sep{letter-spacing:.2em;font-size:10.5px}
 .lrow .tot{font-weight:500}
@@ -385,7 +386,7 @@ const cd=t=>{let s=Math.max(0,Math.floor((t-Date.now())/1000));const h=Math.floo
 V.archivio=()=>{const c=k=>S.prev.filter(p=>p.stato===k).length;return`<div class="seg" id="aseg">${[['in_attesa','In attesa'],['chiuso','Chiusi'],['scaduto','Scaduti']].map(([k,l])=>`<button data-af="${k}" class="${afilt===k?'on':''}">${l} (${c(k)})</button>`).join('')}</div><label class="f" style="margin-bottom:16px"><input id="asrch" type="search" placeholder="Cerca cliente o numero PV" value="${esc(aq)}" autocomplete="off" aria-label="Cerca preventivo"></label><div id="alist"></div><p class="note">I preventivi chiusi o scaduti da oltre 5 giorni vengono eliminati in automatico.</p>`};
 let aq='';
 const drawA=()=>{const q=aq.trim().toLowerCase();const L=S.prev.filter(p=>p.stato===afilt&&(!q||p.cliente.toLowerCase().includes(q)||p.num.toLowerCase().includes(q)));
- $('#alist').innerHTML=L.length?L.map(p=>`<section class="blk"><div class="pvh" data-open="${p.n}"><div class="sp"><div class="id">${p.num}</div><div class="cl">${esc(p.cliente)}</div></div>
+ $('#alist').innerHTML=L.length?L.map(p=>`<section class="blk"><div class="pvh" data-open="${p.n}"><div class="id">${esc(p.num)}</div><div class="sp"><div class="cl">${esc(p.cliente)}</div></div>
 <div style="text-align:right">${p.stato==='in_attesa'?`<div class="cd num">${svg(I.clock,16)}<span data-cd="${p.n}">${cd(p.scad)}</span></div>`:''}<span class="chip">${stLab[p.stato]}</span></div>
 <span class="chev ${open===p.n?'up':''}">${svg(I.chev,20)}</span>${isAdm()?`<button class="xr" data-x="${p.n}" aria-label="Elimina ${p.num}">×</button>`:''}</div><div class="bb">
 <div class="kv"><span>Collaboratore</span><b>${esc(p.collab)}</b></div><div class="kv"><span>Data e ora</span><b class="num">${dt(p.creato)}</b></div><div class="kv"><span>Modalità</span><b>${p.modo==='cambio'?'Cambio merce':'Bonifico'}</b></div>
