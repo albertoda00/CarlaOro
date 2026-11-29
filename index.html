@@ -514,8 +514,8 @@ const pwf=(id,lab,ac,ph)=>`<label class="f"><span>${lab}</span><span class="pw">
 const azPick=lab=>selAz?`<div class="azsel"><div class="sp"><b>${esc(selAz.nome)}</b><small>${esc(selAz.citta)} · ${esc(selAz.codice)}</small></div><button data-azclear="1">Cambia</button></div>`:regNew?`<div class="azsel"><div class="sp"><b>Nuova gioielleria</b><small>Compila i dati qui sotto</small></div><button data-azclear="1">Cambia</button></div>`:`<label class="f azp"><span>${lab}</span><input id="azq" autocomplete="off" placeholder="Scrivi almeno 3 lettere"><div class="azl" id="azl" hidden></div></label>`;
 const drawLogin=()=>{const L=$('#lbox');const seg='';const tabs=`<div class="ltabs" role="tablist"><button data-lm="in" role="tab" aria-selected="${lmode==='in'}" class="${lmode==='in'?'on':''}">Accedi</button><button data-lm="reg" role="tab" aria-selected="${lmode==='reg'}" class="${lmode==='reg'?'on':''}">Registrati</button></div>`;const orn=`<div class="orn"><i></i>${svg('<path d="M7 6h10l3 4-8 9-8-9z"/><path d="M4 10h16"/>',14)}<i></i></div>`;
  let body='';
- if(lmode==='in')body=`${seg}<div class="lt">Bentornato</div>${orn}<p class="ls">Scegli la tua gioielleria, poi email e password</p>
-${azPick('Gioielleria')}<label class="f"><span>Email</span><input id="le" type="email" inputmode="email" autocomplete="username" autocapitalize="off" placeholder="nome@esempio.it"></label>
+ if(lmode==='in')body=`${seg}<div class="lt">Bentornato</div>${orn}<p class="ls">Entra con la tua email e la tua password</p>
+<label class="f"><span>Email</span><input id="le" type="email" inputmode="email" autocomplete="username" autocapitalize="off" placeholder="nome@esempio.it"></label>
 ${pwf('lp','Password','current-password','La tua password')}<div class="lerr" id="lerr" hidden></div>
 <button class="lbtn" id="doLogin">Accedi</button><button class="lnk" id="forgot">Password dimenticata?</button>`;
  else if(lmode==='reg')body=`${seg}<div class="lt">Crea il tuo account</div>${orn}<p class="ls">${regNew?'La gioielleria sarà attivata dopo la verifica,<br>e tu ne sarai l\'amministratore':'Scrivi il codice invito che ti ha dato<br>l\'amministratore della tua gioielleria'}</p>
@@ -531,7 +531,7 @@ ${pwf('rp','Password','new-password','Almeno 8 caratteri')}${pwf('rp2','Conferma
 <button class="lbtn" id="doOtp">Verifica ed entra</button><button class="lnk" id="otpResend">Non è arrivato? Invia di nuovo</button><button class="lnk" data-otpno="1">Annulla</button>
 <p class="small" style="text-align:center;margin-top:10px;opacity:.75">Controlla anche nella posta indesiderata. Il codice vale pochi minuti.</p>`;
  else body=`<div style="text-align:center"><div class="okc">${svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',32)}</div><div class="lt">${lnew?'Richiesta inviata':'Account creato'}</div>${orn}
-<p class="ls" style="margin:6px 0 22px">Grazie ${esc(lname)}. ${lnew?'Conferma la tua email: la gioielleria sarà attiva dopo la verifica, e tu ne sarai l\'amministratore.':'Conferma la tua email aprendo il link che ti è arrivato, poi accedi scegliendo '+esc(lazn||'la tua gioielleria')+'.'}</p><button class="lbtn ghost" data-lm="in">Torna all'accesso</button></div>`;
+<p class="ls" style="margin:6px 0 22px">Grazie ${esc(lname)}. ${lnew?'Conferma la tua email: la gioielleria sarà attiva dopo la verifica, e tu ne sarai l\'amministratore.':'Conferma la tua email aprendo il link che ti è arrivato, poi accedi con email e password'+(lazn?' (gioielleria '+esc(lazn)+')':'')+'.'}</p><button class="lbtn ghost" data-lm="in">Torna all'accesso</button></div>`;
  L.innerHTML=`<img class="logo" src="logo.png" alt="CARLAORO">${lmode!=='sent'&&lmode!=='otp'?tabs:''}<div class="lcard">${body}</div>
 <p class="foot">CarlaOro</p>`};
 const lerr=m=>{const e=$('#lerr');e.hidden=false;e.innerHTML=svg('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>',18)+'<span></span>';e.lastChild.textContent=m};
@@ -547,7 +547,6 @@ const afterAuth=async()=>{const{data:{user}}=await sb.auth.getUser();if(!user){s
   try{await rpc('c3_2fa_passo2');p=await rpc('c3_mio')}catch(e){}
   if(!p||!p.f2_ok)return out('Per sicurezza rientra con email e password: ti invieremo un codice via email.')}
  if(!p.creator){
-  if(selAz&&p.azienda_id!==selAz.id)return out('Questo account non appartiene a '+selAz.nome+'.');
   if(p.az_stato==='in_attesa')return out('La tua gioielleria è in attesa di approvazione.');
   if(p.az_stato&&p.az_stato!=='attiva')return out('La gioielleria non è attiva. Contatta l\'assistenza.');
   if(p.stato!=='attivo'||!['collaboratore','amministratore'].includes(p.ruolo))return out(p.stato==='in_attesa'?'Il tuo account è in attesa di autorizzazione da parte dell\'amministratore.':'Accesso non autorizzato. Contatta l\'amministratore.');
@@ -623,7 +622,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(t.id==='forgot'){const em=($('#le')&&$('#le').value.trim())||'';modal(`<div class="bh">Password dimenticata</div><div class="bb"><p style="margin-top:0">Scrivi la tua email: ti arriva un link per scegliere una nuova password.</p><label class="f"><span>Email</span><input id="fe" type="email" inputmode="email" autocapitalize="off" value="${esc(em)}"></label><div class="g2"><button class="btn out" id="mno">Annulla</button><button class="btn" id="fsend">Invia link</button></div></div>`);return}
  if(t.id==='fsend'){const em=$('#fe').value.trim().toLowerCase();if(!emailOk(em)){$('#fe').classList.add('err');return}busy(t,true);const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});unmodal();toast(error?'Invio non riuscito: '+error.message:'Se l\'email è registrata, ti arriva il link');return}
  if(t.id==='npsave'){const a=$('#np1').value,b=$('#np2').value;if(a.length<8){toast('Almeno 8 caratteri');return}if(a!==b){toast('Le due password non coincidono');return}busy(t,true);const{error}=await sb.auth.updateUser({password:a});if(error){busy(t,false);toast(error.message);return}unmodal();toast('Password aggiornata');history.replaceState(null,'',location.pathname);afterAuth();return}
- if(t.id==='doLogin'){const e=$('#le').value.trim().toLowerCase(),pw=$('#lp').value;if(!selAz)return lerr('Scegli prima la tua gioielleria.');if(!emailOk(e))return lerr('Scrivi un\'email valida.');if(!pw)return lerr('Scrivi la password.');
+ if(t.id==='doLogin'){const e=$('#le').value.trim().toLowerCase(),pw=$('#lp').value;if(!emailOk(e))return lerr('Scrivi un\'email valida.');if(!pw)return lerr('Scrivi la password.');
   busy(t,true);const{error}=await sb.auth.signInWithPassword({email:e,password:pw});busy(t,false);if(!error)pwJust=true;
   if(error){const m=error.message||'';return lerr(/invalid login/i.test(m)?'Email o password non corretti.':/not confirmed/i.test(m)?'Devi prima confermare l\'email: apri il link che ti è arrivato.':'Accesso non riuscito: '+m)}
   await afterAuth();return}
