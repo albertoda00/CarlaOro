@@ -317,7 +317,7 @@ const loadD=async()=>applyD(await rpc('c3_dati'));
 const loadA=async()=>{if(isAdm())applyA(await rpc('c3_admin_dati'));else{A=null;AV={}}};
 const loadCR=async()=>{if(me.creator)CR=await rpc('c3_cr_lista',{q:''})||[]};
 const loadP=async()=>{const{data,error}=await sb.from('preventivi').select('*,voci_preventivo(*)').order('creato_il',{ascending:false});if(error)throw new Error(error.message);S.prev=(data||[]).map(mapP)};
-const cartKey=()=>'carlaoro_cart_'+(me.id||'');
+const cartKey=()=>'carlaoro_cart_'+(me.id||'')+'_'+(D&&D.azienda?D.azienda.id:'');
 const loadCart=()=>{let c=null;try{c=JSON.parse(localStorage.getItem(cartKey()))}catch(e){}S.cart=c&&Array.isArray(c.righe)?c:{modo:'bonifico',righe:[]}};
 const save=()=>{try{localStorage.setItem(cartKey(),JSON.stringify(S.cart))}catch(e){}};
 const R={get xau(){return A?+A.quot.oro_full:0},get xag(){return A?+A.quot.ag_full:0},get ts(){const t=D&&Date.parse(D.quot.ts);return t||Date.now()}};
@@ -551,8 +551,8 @@ const afterAuth=async()=>{const{data:{user}}=await sb.auth.getUser();if(!user){s
   if(p.az_stato&&p.az_stato!=='attiva')return out('La gioielleria non è attiva. Contatta l\'assistenza.');
   if(p.stato!=='attivo'||!['collaboratore','amministratore'].includes(p.ruolo))return out(p.stato==='in_attesa'?'Il tuo account è in attesa di autorizzazione da parte dell\'amministratore.':'Accesso non autorizzato. Contatta l\'amministratore.');
  }
- me.id=p.id;me.n=((p.nome||'')+' '+(p.cognome||'')).trim()||p.email;me.r=p.ruolo;me.e=p.email||user.email;me.creator=!!p.creator;loadCart();
- try{await loadA();await loadD();await loadP();await loadCR()}catch(err){return out('Impossibile caricare i dati: '+err.message)}
+ me.id=p.id;me.n=((p.nome||'')+' '+(p.cognome||'')).trim()||p.email;me.r=p.ruolo;me.e=p.email||user.email;me.creator=!!p.creator;
+ try{await loadA();await loadD();loadCart();await loadP();await loadCR()}catch(err){return out('Impossibile caricare i dati: '+err.message)}
  enter()};
 const refresh=async()=>{if(!me.id)return;try{await loadA();await loadD();if(view==='creator'){await loadCR();$('#crl').innerHTML=crRows()}upd();if(view==='archivio'){await loadP();const s=document.querySelectorAll('[data-af]');if(s.length){go0('archivio')}}}catch(e){}};
 const busy=(b,on)=>{if(!b)return;b.disabled=on;b.style.opacity=on?.6:''};
@@ -597,8 +597,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   busy(t,true);try{await rpc('c3_salva',{p_sezione:'lingotto_aggiungi',p:{tipo:tp,grammi:gr,man:mn,utile:ut,foto:newImg['l_'+tp]||''}});delete newImg['l_'+tp];await loadA();await loadD();go0(view);toast('Lingotto '+tp+' da '+fv(gr)+' g aggiunto')}catch(err){busy(t,false);toast(err.message)}return}
  if(d.rmling){const l=LING.find(x=>x.id===d.rmling);modal(`<div class="bh">Eliminare il lingotto?</div><div class="bb"><b style="font-size:17px">Lingotto ${l.tipo} da ${fv(l.grammi)} g</b><p class="small">Sparisce dalla pagina Lingotti.</p><div class="g2"><button class="btn out" id="mno">Annulla</button><button class="btn danger" data-rmlok="${l.id}">Elimina</button></div></div>`);return}
  if(d.rmlok){busy(t,true);try{await rpc('c3_salva',{p_sezione:'lingotto_elimina',p:{id:d.rmlok}});unmodal();await loadA();await loadD();go0(view);toast('Lingotto eliminato')}catch(err){busy(t,false);unmodal();toast(err.message)}return}
- if(d.crin){busy(t,true);try{await rpc('c3_cr_vista',{p_id:d.crin});S.cart.righe=[];await loadA();await loadD();await loadP();go0('vendita');toast('Sei dentro '+D.azienda.nome)}catch(err){busy(t,false);toast(err.message)}return}
- if(d.crout){busy(t,true);try{await rpc('c3_cr_vista',{p_id:null});loadCart();await loadA();await loadD();await loadP();await loadCR();go0('creator')}catch(err){busy(t,false);toast(err.message)}return}
+ if(d.crin){busy(t,true);try{await rpc('c3_cr_vista',{p_id:d.crin});await loadA();await loadD();loadCart();await loadP();go0('vendita');toast('Sei dentro '+D.azienda.nome)}catch(err){busy(t,false);toast(err.message)}return}
+ if(d.crout){busy(t,true);try{await rpc('c3_cr_vista',{p_id:null});await loadA();await loadD();loadCart();await loadP();await loadCR();go0('creator')}catch(err){busy(t,false);toast(err.message)}return}
  if(d.cract){const[id,az]=d.cract.split(':');busy(t,true);try{await rpc('c3_cr_azione',{p_id:id,p_azione:az});await loadCR();go0('creator');toast({attiva:'Approved',riattiva:'Reactivated',sospendi:'Suspended',rifiuta:'Rejected'}[az])}catch(err){busy(t,false);toast(err.message)}return}
  if(d.azpick){const a=JSON.parse(decodeURIComponent(d.azpick));selAz=a;regNew=false;try{localStorage.setItem('carlaoro_az',JSON.stringify(a))}catch(e){}drawLogin();return}
  if(d.aznew){selAz=null;regNew=true;drawLogin();return}
@@ -698,6 +698,7 @@ const payload=l=>{
 let npShown=false;const showNewPw=()=>{if(npShown)return;npShown=true;$('#splash').style.display='none';$('#login').hidden=true;modal(`<div class="bh">Nuova password</div><div class="bb">${pwf('np1','Nuova password','new-password','Almeno 8 caratteri')}${pwf('np2','Conferma password','new-password','Ripeti la password')}<button class="btn" id="npsave">Salva password</button></div>`)};
 sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')setTimeout(showNewPw,300)});
 
+try{localStorage.removeItem('carlaoro_az');Object.keys(localStorage).filter(k=>/^carlaoro_cart_[^_]+$/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
 setTimeout(async()=>{$('#splash').style.display='none';
  if(LINKERR){history.replaceState(null,'',location.pathname);showLogin();lerr(LINKERR[1]==='otp_expired'?'Il link per cambiare la password è scaduto o è già stato usato. Premi "Password dimenticata?" e apri solo l\'ultima email ricevuta.':'Il link non è valido. Premi "Password dimenticata?" per riceverne uno nuovo.');return}
  let s=null;try{s=(await sb.auth.getSession()).data.session}catch(e){}
