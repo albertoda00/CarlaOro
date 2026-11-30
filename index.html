@@ -536,7 +536,7 @@ ${pwf('rp','Password','new-password','Es. Gioielli2026')}${pwf('rp2','Conferma p
 <p class="ls" style="margin:6px 0 22px">Grazie ${esc(lname)}. ${lnew?'Conferma la tua email: la gioielleria sarà attiva dopo la verifica, e tu ne sarai l\'amministratore.':'Conferma la tua email aprendo il link che ti è arrivato, poi accedi con email e password'+(lazn?' (gioielleria '+esc(lazn)+')':'')+'.'}</p><button class="lbtn ghost" data-lm="in">Torna all'accesso</button></div>`;
  L.innerHTML=`<img class="logo" src="logo.png" alt="CARLAORO">${lmode!=='sent'&&lmode!=='otp'?tabs:''}<div class="lcard">${body}</div>
 <p class="foot">CarlaOro</p>`};
-const lerr=m=>{const e=$('#lerr');e.hidden=false;e.innerHTML=svg('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>',18)+'<span></span>';e.lastChild.textContent=m};
+const lerr=m=>{m=itErr(m);const e=$('#lerr');e.hidden=false;e.innerHTML=svg('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>',18)+'<span></span>';e.lastChild.textContent=m};
 const PWR=[['l','Almeno 8 caratteri',p=>p.length>=8],['a','Una lettera minuscola (a-z)',p=>/[a-z]/.test(p)],['A','Una lettera MAIUSCOLA (A-Z)',p=>/[A-Z]/.test(p)],['n','Un numero (0-9)',p=>/[0-9]/.test(p)]];
 const pwCk=id=>`<ul class="pwck" id="ck_${id}">${PWR.map(r=>`<li data-r="${r[0]}">${r[1]}</li>`).join('')}<li data-r="eq">Le due password sono uguali</li></ul>`;
 const pwUpd=id=>{const u=$('#ck_'+id);if(!u)return;const a=$('#'+id).value,b=$('#'+(id==='rp'?'rp2':'np2'))?.value||'';PWR.forEach(r=>{u.querySelector(`[data-r="${r[0]}"]`).className=r[2](a)?'ok':(a?'no':'')});u.querySelector('[data-r="eq"]').className=b?(a===b?'ok':'no'):''};
@@ -565,7 +565,29 @@ const refresh=async()=>{if(!me.id)return;try{await loadA();await loadD();if(view
 const busy=(b,on)=>{if(!b)return;b.disabled=on;b.style.opacity=on?.6:''};
 let pendingImg='';
 const readImg=(file,cb)=>{if(!file)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const d=Math.min(im.width,im.height),cv=document.createElement('canvas');cv.width=cv.height=240;cv.getContext('2d').drawImage(im,(im.width-d)/2,(im.height-d)/2,d,d,0,0,240,240);let u;try{u=cv.toDataURL('image/webp',.85)}catch(e){u=cv.toDataURL('image/jpeg',.85)}cb(u)};im.src=fr.result};fr.readAsDataURL(file)};
-const toast=(m,act)=>{const t=$('#toast');t.innerHTML='';const sp=document.createElement('span');sp.textContent=m;t.append(sp);if(act){const b=document.createElement('button');b.textContent=act[0];b.dataset.go=act[1];t.append(b)}t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),act?3200:1800)};
+const IT_ERR=[
+ [/invalid login credentials/i,'Email o password sbagliate.'],
+ [/email not confirmed/i,'Devi prima confermare la tua email: apri il link che ti abbiamo mandato (guarda anche nella posta indesiderata).'],
+ [/user already registered|already been registered|already exists/i,'Esiste già un account con questa email.'],
+ [/should contain at least one character/i,'La password deve avere almeno una lettera minuscola, una MAIUSCOLA e un numero.'],
+ [/password should be at least (\d+)/i,m=>'La password deve avere almeno '+m[1]+' caratteri.'],
+ [/same.*password|different from the old/i,'La nuova password deve essere diversa da quella vecchia.'],
+ [/weak|pwned|leaked/i,'Password troppo facile o già finita online: scegline un\'altra.'],
+ [/after (\d+) seconds/i,m=>'Troppe richieste: riprova tra '+m[1]+' secondi.'],
+ [/rate limit|too many requests|over_email_send_rate/i,'Troppe richieste: aspetta qualche minuto e riprova.'],
+ [/token has expired|otp.*(expired|invalid)|invalid.*otp/i,'Codice non valido o scaduto: chiedine uno nuovo.'],
+ [/unable to validate email|invalid format|email address .* is invalid/i,'L\'indirizzo email non è valido.'],
+ [/signups? not allowed|signup is disabled/i,'Le registrazioni sono momentaneamente chiuse.'],
+ [/jwt expired|session.*(expired|missing)|refresh token/i,'La sessione è scaduta: esci e rientra.'],
+ [/failed to fetch|networkerror|network request failed|load failed/i,'Connessione assente o instabile: controlla internet e riprova.'],
+ [/permission denied/i,'Non hai i permessi per questa operazione.'],
+ [/violates check constraint .*foto/i,'Foto non valida: caricane una dalla galleria o dalla fotocamera.'],
+ [/violates (check|unique|foreign key) constraint/i,'Dati non validi: controlla i valori inseriti.'],
+ [/invalid input syntax|is out of range|numeric field overflow/i,'Valore non valido: controlla i numeri inseriti.'],
+ [/database error saving new user/i,'Registrazione non riuscita: controlla i dati inseriti.'],
+ [/internal server error|bad gateway|service unavailable/i,'Il servizio non risponde: riprova tra qualche minuto.']];
+const itErr=m=>{m=String(m==null?'':m);for(const[r,t]of IT_ERR){const x=m.match(r);if(x)return typeof t==='function'?t(x):t}return m};
+const toast=(m,act)=>{m=itErr(m);const t=$('#toast');t.innerHTML='';const sp=document.createElement('span');sp.textContent=m;t.append(sp);if(act){const b=document.createElement('button');b.textContent=act[0];b.dataset.go=act[1];t.append(b)}t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),act?3200:1800)};
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
 
 // ---------- eventi ----------
