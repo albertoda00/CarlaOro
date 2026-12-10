@@ -486,7 +486,9 @@ const upd=()=>{const qp=$('#qp');if(qp){qp.textContent=eur(puroAcq())+'/g';$('#q
  if(view==='valutazione'){const m=vmodo||S.cart.modo;$('#qo').textContent=eur(puroAcq())+'/g';$('#qa').textContent=eur(agAcq())+'/g';VOCI.forEach(v=>{const q=quot(m,v.id);$('#q_'+v.id).textContent=eur(q)+'/'+(v.u==='g'?'g':'pz');const n=nm($('#n_'+v.id).value);$('#v_'+v.id).textContent=n?eur(q*(v.u==='pz'?Math.round(n):n)):'—';
   const qty=v.u==='pz'?Math.round(n):n,pr=nm($('#pv_'+v.id).value),d=$('#pd_'+v.id),pg=$('#pg_'+v.id);if(pg)pg.textContent=qty>0&&pr>0?eur(pr/qty)+(v.u==='pz'?'/pz':'/g'):'';d.dataset.c='';v.code='';if(qty>0&&pr>0){const r=reqProp(v.id,qty,pr);if(r){d.dataset.c=r.colore;v.code=r.codice}}});
   ['oro','arg','mon'].forEach(g=>{const id=lastP[g],v=id&&VOCI.find(x=>x.id===id),el=$('#code_'+g);el.textContent=v&&v.code?v.code:''})}
- if(view==='lingotti'){const L=LING.filter(l=>l.tipo===lt);$('#ltb').innerHTML=L.length?L.map(l=>{const g=lingP(l);return`<div class="lrow">${lingImg(l)}<div class="sp"><b>Lingotto ${fv(l.grammi)} g</b><div class="small num">${eur(g)}/g</div></div><span class="tot num">${eur(g*l.grammi)}</span></div>`}).join(''):'<p class="mut" style="margin:0">Nessun lingotto.</p>'}
+ if(view==='lingotti'){const L=LING.filter(l=>l.tipo===lt),box=$('#ltb'),key=lt+'|'+L.map(l=>l.id).join(',');if(box.dataset.k!==key){box.dataset.k=key;box.innerHTML=L.length?L.map(l=>`<div class="voce"><div class="row" style="align-items:center">${lingImg(l)}<div class="sp"><div class="n">Lingotto ${fv(l.grammi)} g</div><div class="small num" id="lg_${l.id}"></div></div><b class="gold num" id="lp_${l.id}" style="font-size:19px"></b></div>
+<div class="row" style="margin-top:8px"><input id="lq_${l.id}" data-lq="${l.id}" inputmode="numeric" placeholder="Pezzi" aria-label="Pezzi lingotto ${fv(l.grammi)} g" style="width:112px"><span class="sp"></span><div class="val">Totale<b class="num" id="lt_${l.id}">—</b></div></div></div>`).join(''):'<p class="mut" style="margin:0">Nessun lingotto.</p>'}
+  L.forEach(l=>{const g=lingP(l),pz=g*l.grammi,q=Math.round(nm($('#lq_'+l.id).value));$('#lg_'+l.id).textContent=eur(g)+'/g';$('#lp_'+l.id).textContent=eur(pz);$('#lt_'+l.id).textContent=q>0?eur(pz*q):'—'})}
  if(view==='vendadm')(S.cadm||[]).forEach(c=>{const e=$('#fm_'+c.id);if(e&&c.on)e.textContent=eur(cadmPrice(c))});
  if(view==='costi')VOCI.forEach(v=>{$('#fr_'+v.id).textContent=eur(riv(v.id))+'/'+(v.u==='g'?'g':'pz')});
  if(view==='formule'){$('#fraw').textContent=eur(R.xau)+'/g';$('#fpur').textContent=eur(puroAcq())+'/g';$('#fag').textContent=eur(R.xag)+'/g';$('#fagr').textContent=eur(agAcq())+'/g';VOCI.forEach(v=>{$('#fq_'+v.id).textContent=eur(quot(fmodo,v.id))+'/'+(v.u==='g'?'g':'pz')})}
@@ -697,7 +699,7 @@ document.addEventListener('input',e=>{const t=e.target;t.classList.remove('err')
    l.innerHTML=r.map(a=>`<button data-azpick="${encodeURIComponent(JSON.stringify(a))}"><b>${esc(a.nome)}</b><small>${esc(a.citta)} · ${esc(a.codice)}</small></button>`).join('')+(r.length?'':'<button disabled><small>Nessuna gioielleria trovata</small></button>');l.hidden=false},250);return}if(t.dataset.k){const sec=t.closest('.grp')||t.closest('.blk'),b=sec.querySelector('[data-apply]'),sv=sec.querySelector('.saved');b.classList.add('dirty');sv.hidden=false;sv.className='saved small';sv.textContent='Modifiche non ancora salvate';return}
  if(t.id==='asrch'){aq=t.value;drawA();return}
  if(t.dataset.prop)lastP[t.dataset.g]=t.dataset.prop;
- if(t.id==='vg'||t.id==='vc'||t.dataset.val||t.dataset.prop||t.dataset.mq)upd()});
+ if(t.id==='vg'||t.id==='vc'||t.dataset.val||t.dataset.prop||t.dataset.mq||t.dataset.lq)upd()});
 
 const newImg={};
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
