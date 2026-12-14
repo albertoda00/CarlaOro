@@ -580,7 +580,7 @@ const afterAuth=async()=>{const{data:{user}}=await sb.auth.getUser();if(!user){s
  const out=async m=>{pwJust=false;await sb.auth.signOut();showLogin();lerr(m)};
  if(!p)return out('Profilo non trovato. Contatta l\'amministratore.');
  if(p.f2_serve&&!p.f2_ok){
-  if(pwJust){pwJust=false;try{await rpc('c3_2fa_passo1');otpEmail=user.email;const{error}=await sb.auth.signInWithOtp({email:user.email,options:{shouldCreateUser:false}});const gia=error&&/seconds|rate|security purposes/i.test(error.message||'');if(error&&!gia)throw error;lmode='otp';drawLogin();$('#login').hidden=false;if(gia)toast('Ti abbiamo già mandato un codice poco fa: usa quello');setTimeout(()=>$('#otp')?.focus(),200)}catch(err){return out('Invio del codice non riuscito: '+(err.message||'riprova tra un minuto'))}return}
+  if(pwJust){pwJust=false;try{await rpc('c3_2fa_passo1');otpEmail=user.email;const{error}=await sb.auth.signInWithOtp({email:user.email,options:{shouldCreateUser:false}});const gia=error&&/seconds|rate|security purposes/i.test(error.message||'');if(error&&!gia)throw error;lmode='otp';drawLogin();$('#login').hidden=false;if(gia)toast('Ti abbiamo già mandato un codice poco fa: usa quello');setTimeout(()=>$('#otp')?.focus(),200)}catch(err){return out('Invio del codice non riuscito. '+itErr(err.message||'Riprova tra un minuto.'))}return}
   try{await rpc('c3_2fa_passo2');p=await rpc('c3_mio')}catch(e){}
   if(!p||!p.f2_ok)return out('Per sicurezza rientra con email e password: ti invieremo un codice via email.')}
  if(!p.creator){
@@ -596,6 +596,7 @@ const busy=(b,on)=>{if(!b)return;b.disabled=on;b.style.opacity=on?.6:''};
 let pendingImg='';
 const readImg=(file,cb)=>{if(!file)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const d=Math.min(im.width,im.height),cv=document.createElement('canvas');cv.width=cv.height=240;cv.getContext('2d').drawImage(im,(im.width-d)/2,(im.height-d)/2,d,d,0,0,240,240);let u;try{u=cv.toDataURL('image/webp',.85)}catch(e){u=cv.toDataURL('image/jpeg',.85)}cb(u)};im.src=fr.result};fr.readAsDataURL(file)};
 const IT_ERR=[
+ [/error sending .*email|sending (magic link|recovery|confirmation)/i,'Il server di posta non ha inviato l\'email (rifiuto temporaneo). Riprova tra qualche minuto.'],
  [/invalid login credentials/i,'Email o password sbagliate.'],
  [/email not confirmed/i,'Devi prima confermare la tua email: apri il link che ti abbiamo mandato (guarda anche nella posta indesiderata).'],
  [/user already registered|already been registered|already exists/i,'Esiste già un account con questa email.'],
