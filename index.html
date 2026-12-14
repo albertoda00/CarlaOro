@@ -345,7 +345,7 @@ const propC={};let propT=null;
 const reqProp=(id,q,p)=>{const k=id+'|'+q+'|'+p;if(propC[k]!==undefined)return propC[k];propC[k]=null;clearTimeout(propT);
  propT=setTimeout(async()=>{try{propC[k]=await rpc('c3_proposta',{p_voce:id,p_quantita:q,p_importo:p});upd()}catch(e){delete propC[k]}},200);return null};
 const lastP={};
-const lingP=l=>+(lcash?l.senza:l.iva)||0;
+const lingIva=l=>!lcash||+l.grammi===1;const lingP=l=>+(lingIva(l)?l.iva:l.senza)||0;
 const nextIn=()=>{let s=Math.max(0,Math.ceil((R.ts+CICLO-Date.now())/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const qcard=()=>{const v=puroAcq();return`<div class="qcard"><div class="row"><span class="ic">${svg(I.trend)}</span><div class="sp"><div class="cap">ORO PURO</div><div class="qv num" id="qp">${eur(v)}/g</div></div><span class="pill" id="qs"><i></i>${stato()}</span></div>
 <div class="hr" style="margin:12px 0 10px"></div><div class="row"><div class="sp"><div class="cap">ULTIMO</div><div id="qt">${dt(R.ts)}</div></div><div style="text-align:right"><div class="cap">PROSSIMO TRA</div><div id="qn" style="font-weight:600">${nextIn()}</div></div></div></div>`;};
@@ -502,13 +502,13 @@ const upd=()=>{const qp=$('#qp');if(qp){qp.textContent=eur(puroAcq())+'/g';$('#q
   ['oro','arg','mon'].forEach(g=>{const id=lastP[g],v=id&&VOCI.find(x=>x.id===id),el=$('#code_'+g);el.textContent=v&&v.code?v.code:''})}
  if(view==='lingotti'){const L=LING.filter(l=>l.tipo===lt),box=$('#ltb'),key=lt+'|'+L.map(l=>l.id).join(',');if(box.dataset.k!==key){box.dataset.k=key;box.innerHTML=L.length?L.map(l=>`<div class="voce"><div class="row" style="align-items:center">${lingImg(l)}<div class="sp"><div class="n">Lingotto ${fv(l.grammi)} g</div><div class="small num" id="lg_${l.id}"></div></div><b class="gold num" id="lp_${l.id}" style="font-size:19px"></b></div>
 <div class="row" style="margin-top:8px"><input id="lq_${l.id}" data-lq="${l.id}" inputmode="numeric" placeholder="Pezzi" aria-label="Pezzi lingotto ${fv(l.grammi)} g" style="width:112px"><span class="sp"></span><div class="val">Totale<b class="num" id="lt_${l.id}">—</b></div></div><div class="rsd" id="lr_${l.id}"></div></div>`).join(''):'<p class="mut" style="margin:0">Nessun lingotto.</p>';L.forEach(l=>{if(LQ[l.id])$('#lq_'+l.id).value=LQ[l.id]})}
-  L.forEach(l=>{const g=lingP(l),pz=g*l.grammi,q=Math.round(nm($('#lq_'+l.id).value));if(q>0)LQ[l.id]=q;else delete LQ[l.id];$('#lg_'+l.id).textContent=eur(g)+'/g';$('#lp_'+l.id).textContent=eur(pz);$('#lt_'+l.id).textContent=q>0?eur(pz*q):'—'});
+  L.forEach(l=>{const g=lingP(l),pz=g*l.grammi,q=Math.round(nm($('#lq_'+l.id).value));if(q>0)LQ[l.id]=q;else delete LQ[l.id];$('#lg_'+l.id).textContent=eur(g)+'/g'+(+l.grammi===1?' · sempre con IVA':'');$('#lp_'+l.id).textContent=eur(pz);$('#lt_'+l.id).textContent=q>0?eur(pz*q):'—'});
   const p18=D&&D.lin18?+D.lin18.prezzo||0:0,g18=nm($('#l18g').value),pi=nm($('#l18pv').value),vid=D&&D.lin18&&D.lin18.voce;P18.g=$('#l18g').value;P18.p=$('#l18pv').value;
   $('#l18q').textContent=eur(p18)+'/g';const val18=g18>0?g18*p18:0;$('#l18v').textContent=g18>0?eur(val18):'—';
   $('#l18pg').textContent=g18>0&&pi>0?eur(pi/g18)+'/g':'';const pd=$('#l18pd');pd.dataset.c='';let code='';if(vid&&g18>0&&pi>0){const r=reqProp(vid,g18,pi);if(r){pd.dataset.c=r.colore;code=r.codice}}$('#code_l18').textContent=code;
   const cred=g18>0?(pi>0?pi:val18):0,eg=cred>0?cred/g18:0,gfmt=x=>x.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
   S.coins.forEach(c=>{const pr=coinShow(c),q=Math.round(nm($('#mq_'+c.id).value));if(q>0)MQ[c.id]=q;else delete MQ[c.id];$('#mp_'+c.id).textContent=eur(pr);$('#mt_'+c.id).textContent=q>0?eur(pr*q):'—'});
-  const R=[...LING.filter(l=>LQ[l.id]>0).sort((x,y)=>(x.tipo>y.tipo?1:x.tipo<y.tipo?-1:0)||x.grammi-y.grammi).map(l=>({n:`Lingotto ${fv(l.grammi)} g · ${l.tipo==='999'?'999,9':'750'}`,q:LQ[l.id],pz:lingP(l)*l.grammi,k:lcash?'senza IVA':'con IVA'})),
+  const R=[...LING.filter(l=>LQ[l.id]>0).sort((x,y)=>(x.tipo>y.tipo?1:x.tipo<y.tipo?-1:0)||x.grammi-y.grammi).map(l=>({n:`Lingotto ${fv(l.grammi)} g · ${l.tipo==='999'?'999,9':'750'}`,q:LQ[l.id],pz:lingP(l)*l.grammi,k:lingIva(l)?'con IVA':'senza IVA'})),
    ...S.coins.filter(c=>MQ[c.id]>0).map(c=>({n:c.n,q:MQ[c.id],pz:coinShow(c),k:mcash?'senza IVA':'con IVA'}))];
   let tot=0,pzt=0;R.forEach(r=>{tot+=r.pz*r.q;pzt+=r.q});const res=cred-tot;
   const rtxt=cred>0&&R.length?(res>=0?`<span class="rok">Residuo da utilizzare: ${eur(res)}</span>`:`<span class="rko">Differenza da dare: ${eur(-res)} · ${gfmt(-res/eg)} g di oro 18 KT</span>`):'';
