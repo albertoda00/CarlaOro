@@ -397,6 +397,7 @@ ${open===p.n?`<div class="hr"></div>${p.righe.map(x=>`<div class="kv small"><spa
 ${[['oro','Totale oro'],['arg','Totale argento'],['mon','Totale monete']].filter(([k])=>p.tot[k]).map(([k,l])=>`<div class="kv" style="padding-top:12px"><span>${l}</span><b class="gold num">${eur(p.tot[k])}</b></div>`).join('')}
 ${p.stato==='in_attesa'?`<button class="btn out" style="margin-top:12px" data-close="${p.n}">Chiudi preventivo</button>`:''}</div></section>`).join(''):`<div class="empty"><div class="ei">${svg(I.book,28)}</div><h3>Nessun preventivo</h3><p class="mut" style="margin:0">Nessun preventivo in questo stato negli ultimi 5 giorni.</p></div>`};
 V.lingotti=()=>`<h1>Lingotti e monete</h1><p class="sub">Prezzi aggiornati con la quotazione dell'oro puro</p>
+<div class="clear"><button id="lazzT">${svg('<path d="M4 4v6h6M20 20v-6h-6"/><path d="M5.5 15a7 7 0 0011.9 2.4M18.5 9A7 7 0 006.6 6.6"/>',16)}Azzera campi</button></div>
 ${blk(`Oro 18 KT del cliente<span class="code num" id="code_l18"></span>`,`<div class="voce"><div class="row" style="align-items:center;gap:10px"><div class="n sp">Oro 18 KT</div><div class="q num" id="l18q"></div></div>
 <div class="small" style="margin:2px 0 6px">Grammi</div><div class="row"><input id="l18g" data-l18="1" inputmode="decimal" placeholder="0,00" aria-label="Grammi oro 18 KT del cliente" value="${esc(P18.g)}">
 <span class="sp"></span><div class="val">Valore<b class="num" id="l18v">—</b></div><button class="plus pb ${P18.open?'on':''}" id="l18p" aria-label="P">P</button></div>
@@ -674,7 +675,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(d.fmodo){fmodo=d.fmodo;go0(view);return}
  if(d.lt){lt=d.lt;lcash=lt==='999';go('lingotti');return}
  if(t.id==='mcash'){mcash=!mcash;t.classList.toggle('on',mcash);t.setAttribute('aria-pressed',mcash);upd();return}
- if(t.id==='lazz'){LQ={};MQ={};P18={g:'',p:'',open:false};document.querySelectorAll('[data-lq],[data-mq],[data-l18]').forEach(e=>e.value='');$('#l18pp').hidden=true;$('#l18p').classList.remove('on');upd();return}
+ if(t.id==='lazz'||t.id==='lazzT'){LQ={};MQ={};P18={g:'',p:'',open:false};document.querySelectorAll('[data-lq],[data-mq],[data-l18]').forEach(e=>e.value='');$('#l18pp').hidden=true;$('#l18p').classList.remove('on');upd();return}
  if(t.id==='l18p'){const pp=$('#l18pp');pp.hidden=!pp.hidden;P18.open=!pp.hidden;t.classList.toggle('on',P18.open);if(P18.open)$('#l18pv').focus();upd();return}
  if(t.id==='lcash'){lcash=!lcash;t.classList.toggle('on',lcash);t.setAttribute('aria-pressed',lcash);upd();return}
  if(d.th!==undefined){if(d.th)document.documentElement.dataset.theme=d.th;else delete document.documentElement.dataset.theme;go('personale');return}
