@@ -78,6 +78,7 @@ input.err{border-color:var(--red)}
 .plus.pb{margin-left:-4px;background:none;color:var(--gold);border:1.5px solid var(--gold);font:600 20px var(--serif)}.plus.pb.on{background:var(--gold);color:#fff}
 .prop{display:flex;align-items:center;gap:12px;margin-top:10px}.prop input{flex:1;width:auto;min-width:0}
 .prop .pg{flex:none;font-size:14px;font-weight:600;color:var(--gold);white-space:nowrap}.prop .pg:empty{display:none}
+.rsd{margin-top:8px;font-size:13.5px;font-weight:600}.rsd:empty{display:none}.rok{color:var(--ok)}.rko{color:var(--red)}
 .dots{display:flex;gap:7px;flex:none}.dots i{width:14px;height:14px;border-radius:50%;opacity:.22}.dots i.g{background:#3f9b4f}.dots i.y{background:var(--yel)}.dots i.r{background:var(--red)}
 .dots[data-c=g] i.g,.dots[data-c=y] i.y,.dots[data-c=r] i.r{opacity:1;box-shadow:0 0 8px rgba(0,0,0,.3)}
 .code{font:500 13px var(--sans);color:#d9c9b0;letter-spacing:.06em}
@@ -304,7 +305,7 @@ const evTxt=d=>d==null?'':typeof d!=='object'?String(d):Object.entries(d).filter
 const applyD=d=>{D=d;VOCI=(d.voci||[]).map(v=>({id:v.voce,n:v.titolo,g:G[v.metallo]||'mon',u:v.unita,fino:v.fino,img:v.foto||'',rif:String(v.rif).replace('.',','),b:+v.bonifico||0,c:+v.cambio||0}));LING=d.lingotti||[];
  S.coins=(d.monete||[]).map(m=>({id:m.voce,n:m.nome,fino:m.fino,img:m.foto||'',prezzo:+m.prezzo||0,ric:AV[m.voce]?+AV[m.voce].ricarico:0}));
  const ids=new Set(VOCI.map(v=>v.id));const n=S.cart.righe.length;S.cart.righe=S.cart.righe.filter(r=>ids.has(r.id));if(n!==S.cart.righe.length)save()};
-const applyA=a=>{A=a;if(!a)return;const cf=a.config||{};S.rid=+cf.rid_oro||0;S.ridAg=+cf.rid_ag||0;S.vend=a.vendita||{};
+const applyA=a=>{A=a;if(!a)return;const cf=a.config||{};S.rid=+cf.rid_oro||0;S.lin=[+cf.lin_rid||0,+cf.lin_c||0,+cf.lin_t||0];S.ridAg=+cf.rid_ag||0;S.vend=a.vendita||{};
  AV={};S.coef={bonifico:{},cambio:{}};S.riv={};(a.voci||[]).forEach(v=>{AV[v.id]=v;S.coef.bonifico[v.id]=[+v.bon[0],+v.bon[1]];S.coef.cambio[v.id]=[+v.cam[0],+v.cam[1]];S.riv[v.id]=[+v.riv[0],+v.riv[1]]});
  S.ling={'750':{iva:+cf.iva750||0,t:{}},'999':{iva:+cf.iva999||0,t:{}}};(a.lingotti||[]).forEach(l=>{S.ling[l.tipo].t[l.id]=[+l.man,+l.utile]});
  const sm=a.semaforo||{};S.sem={oro:sm.oro||[0,0],arg:sm.argento||[0,0],mon:sm.moneta||[0,0]};
@@ -323,7 +324,7 @@ const cartKey=()=>'carlaoro_cart_'+(me.id||'')+'_'+(D&&D.azienda?D.azienda.id:''
 const loadCart=()=>{let c=null;try{c=JSON.parse(localStorage.getItem(cartKey()))}catch(e){}S.cart=c&&Array.isArray(c.righe)?c:{modo:'bonifico',righe:[]}};
 const save=()=>{try{localStorage.setItem(cartKey(),JSON.stringify(S.cart))}catch(e){}};
 const R={get xau(){return A?+A.quot.oro_full:0},get xag(){return A?+A.quot.ag_full:0},get ts(){const t=D&&Date.parse(D.quot.ts);return t||Date.now()}};
-const me={id:'',n:'',r:'',e:'',creator:false};let view='vendita',last='vendita',cat='oreficeria',vmodo=null,lt='750',LQ={},lcash=false,mcash=true,vcash=false,afilt='in_attesa',hideT=null,open=null;
+const me={id:'',n:'',r:'',e:'',creator:false};let view='vendita',last='vendita',cat='oreficeria',vmodo=null,lt='750',LQ={},MQ={},P18={g:'',p:'',open:false},lcash=false,mcash=true,vcash=false,afilt='in_attesa',hideT=null,open=null;
 const isAdm=()=>me.r==='amministratore'||me.creator;
 const log=()=>{};
 const MAIN=['vendita','valutazione','carrello','archivio'];
@@ -395,10 +396,18 @@ ${p.stato==='chiuso'?`<div class="kv"><span>Chiuso il</span><b class="num">${dt(
 ${open===p.n?`<div class="hr"></div>${p.righe.map(x=>`<div class="kv small"><span>${esc(x.n)} · ${p2(x.qty)} ${x.u==='g'?'g':'pz'} × ${eur(x.q)}</span><span class="num" style="color:var(--ink)">${eur(x.val)}</span></div>`).join('')}<div class="hr"></div>`:''}
 ${[['oro','Totale oro'],['arg','Totale argento'],['mon','Totale monete']].filter(([k])=>p.tot[k]).map(([k,l])=>`<div class="kv" style="padding-top:12px"><span>${l}</span><b class="gold num">${eur(p.tot[k])}</b></div>`).join('')}
 ${p.stato==='in_attesa'?`<button class="btn out" style="margin-top:12px" data-close="${p.n}">Chiudi preventivo</button>`:''}</div></section>`).join(''):`<div class="empty"><div class="ei">${svg(I.book,28)}</div><h3>Nessun preventivo</h3><p class="mut" style="margin:0">Nessun preventivo in questo stato negli ultimi 5 giorni.</p></div>`};
-V.lingotti=()=>`<h1>Lingotti</h1><p class="sub">Prezzi aggiornati con la quotazione dell'oro puro</p>
+V.lingotti=()=>`<h1>Lingotti e monete</h1><p class="sub">Prezzi aggiornati con la quotazione dell'oro puro</p>
+${blk(`Oro 18 KT del cliente<span class="code num" id="code_l18"></span>`,`<div class="voce"><div class="row" style="align-items:center;gap:10px"><div class="n sp">Oro 18 KT</div><div class="q num" id="l18q"></div></div>
+<div class="small" style="margin:2px 0 6px">Grammi</div><div class="row"><input id="l18g" data-l18="1" inputmode="decimal" placeholder="0,00" aria-label="Grammi oro 18 KT del cliente" value="${esc(P18.g)}">
+<span class="sp"></span><div class="val">Valore<b class="num" id="l18v">—</b></div><button class="plus pb ${P18.open?'on':''}" id="l18p" aria-label="P">P</button></div>
+<div class="prop" id="l18pp" ${P18.open?'':'hidden'}><input id="l18pv" data-l18="1" inputmode="decimal" placeholder="0,00" aria-label="P oro 18 KT" value="${esc(P18.p)}"><span class="pg num" id="l18pg"></span><span class="dots" id="l18pd"><i class="g"></i><i class="y"></i><i class="r"></i></span></div></div>`,'full')}
 <div class="row" style="margin-bottom:18px;align-items:stretch"><div class="seg serif sp" style="margin:0">${['750','999'].map(k=>`<button data-lt="${k}" class="${lt===k?'on':''}">${k}</button>`).join('')}</div>
-<button class="sqbtn ${lcash?'on':''}" id="lcash" aria-label="Prezzo per pagamento con banconote" aria-pressed="${lcash}" style="height:auto;width:58px;border-radius:16px">${svg(I.cash,24)}</button></div>
-${blk('Grammature',`<div id="ltb"></div>`,'full')}<div id="lsumw" hidden>${blk('Riepilogo',`<div id="lsum"></div><div class="clear" style="margin-top:12px"><button id="lazz">${svg('<path d="M4 4v6h6M20 20v-6h-6"/><path d="M5.5 15a7 7 0 0011.9 2.4M18.5 9A7 7 0 006.6 6.6"/>',16)}Azzera pezzi</button></div>`,'full')}</div>${qcard()}`;
+<button class="sqbtn ${lcash?'on':''}" id="lcash" aria-label="Prezzo lingotti per pagamento con banconote" aria-pressed="${lcash}" style="height:auto;width:58px;border-radius:16px">${svg(I.cash,24)}</button></div>
+${blk('Lingotti '+(lt==='999'?'999,9':'750'),`<div id="ltb"></div>`,'full')}
+<div class="row" style="margin:4px 0 18px;justify-content:flex-end"><button class="sqbtn ${mcash?'on':''}" id="mcash" aria-label="Prezzo monete per pagamento con banconote" aria-pressed="${mcash}" style="width:58px;border-radius:16px">${svg(I.cash,24)}</button></div>
+${blk('Monete',S.coins.length?S.coins.map(c=>`<div class="voce"><div class="row" style="align-items:center">${coinImg(c,60)}<div class="sp"><div class="n">${esc(c.n)}</div><div class="small">${String(c.fino).replace('.',',')} g di oro fino</div></div><b class="gold num" id="mp_${c.id}" style="font-size:19px">${eur(coinShow(c))}</b></div>
+<div class="row" style="margin-top:8px"><input id="mq_${c.id}" data-mq="${c.id}" inputmode="numeric" placeholder="Pezzi" aria-label="Pezzi ${esc(c.n)}" style="width:112px" value="${MQ[c.id]||''}"><span class="sp"></span><div class="val">Totale<b class="num" id="mt_${c.id}">—</b></div></div><div class="rsd" id="mr_${c.id}"></div></div>`).join(''):'<p class="mut" style="margin:0">Nessuna moneta. L\'amministratore può aggiungerle da Amministrazione acquisto.</p>','full')}
+<div id="lsumw" hidden>${blk('Riepilogo',`<div id="lsum"></div><div class="clear" style="margin-top:12px"><button id="lazz">${svg('<path d="M4 4v6h6M20 20v-6h-6"/><path d="M5.5 15a7 7 0 0011.9 2.4M18.5 9A7 7 0 006.6 6.6"/>',16)}Azzera tutto</button></div>`,'full')}</div>${qcard()}`;
 V.personale=()=>{const[nn,...cc]=me.n.split(' ');return`<h1>Area personale</h1><p class="sub">Il tuo profilo e le preferenze</p>
 ${blk('Il tuo account',`<div class="kv"><span>Nome</span><b>${esc(nn)}</b></div><div class="kv"><span>Cognome</span><b>${esc(cc.join(' '))}</b></div><div class="kv"><span>Email</span><b>${esc(me.e||'')}</b></div><div class="kv"><span>Ruolo</span><b>${me.r==='amministratore'?'Amministratore':'Collaboratore'}</b></div><div class="kv"><span>Stato account</span><b style="color:var(--ok)">Attivo</b></div>`)}
 ${blk('Aspetto',`<div class="seg" style="margin:0">${[['','Automatico'],['light','Chiaro'],['dark','Scuro']].map(([k,l])=>`<button data-th="${k}" class="${(document.documentElement.dataset.theme||'')===k?'on':''}">${l}</button>`).join('')}</div>`)}
@@ -411,7 +420,7 @@ const addVoce=g=>{const L={oro:['Aggiungi caratura','Es. Oro 14 KT','Titolo (es.
  return`<div class="addf"><b style="display:block;margin-bottom:10px">${L[0]}</b><div class="g2"><label class="f"><span>Nome</span><input id="nv_n_${g}" autocomplete="off" placeholder="${L[1]}"></label><label class="f"><span>${L[2]}</span><input id="nv_x_${g}" inputmode="decimal" placeholder="0,000"></label></div>
 ${g==='mon'?`<label class="f"><span>Foto (facoltativa)</span><input type="file" accept="image/*" data-newimg="v_${g}" style="padding:10px;font-size:14px"></label>`:''}<button class="btn out" data-addvoce="${g}">+ ${L[0]}</button></div>`};
 const inpS=(k,v,lab,suf)=>`<label class="f"><span>${lab}</span><span class="suf"><input data-k="${k}" inputmode="decimal" value="${fv(v)}"><i>${suf}</i></span></label>`;
-V.formule=()=>{const c=S.coef,m=fmodo,ml=m==='cambio'?'Cambio merce':'Bonifico';return`<h1>Amministrazione acquisto</h1><p class="sub">Riduzioni e formule per l'oro usato, l'argento e le monete</p><div class="jump"><button data-jump="Formule del Puro">Puro</button><button data-jump="Formule dell\'argento">Argento</button><button data-jump="Oro">Usato</button></div>
+V.formule=()=>{const c=S.coef,m=fmodo,ml=m==='cambio'?'Cambio merce':'Bonifico';return`<h1>Amministrazione acquisto</h1><p class="sub">Riduzioni e formule per l'oro usato, l'argento e le monete</p><div class="jump"><button data-jump="Formule del Puro">Puro</button><button data-jump="Formule dell\'argento">Argento</button><button data-jump="Oro">Usato</button><button data-jump="Oro 18 KT per cambio lingotti">Cambio lingotti</button></div>
 <div class="seg">${[['bonifico','Bonifico'],['cambio','Cambio merce']].map(([k,l])=>`<button data-fmodo="${k}" class="${m===k?'on':''}">${l}</button>`).join('')}</div>
 ${blk('Formule del Puro',`<div class="kv"><span>Quotazione originale Gold API</span><b class="num" id="fraw">${eur(R.xau)}/g</b></div>${inpS('rid',S.rid,'Riduzione sugli acquisti','%')}
 <div class="kv"><span>Puro per gli acquisti</span><b class="gold num" id="fpur">${eur(puroAcq())}/g</b></div><p class="small" style="margin:4px 0 0">La riduzione entra nei calcoli solo per l'oro usato e le monete (bonifico e cambio merce); vendita oro e lingotti calcolano con la quotazione piena. Fuori da questa pagina tutti vedono solo l'oro ridotto.</p>
@@ -421,7 +430,11 @@ ${blk('Formule dell\'argento',`<div class="kv"><span>Quotazione originale Gold A
 ${ap('riduzione argento','Applica riduzione argento')}`,'full')}
 ${[['oro','Oro'],['arg','Argento'],['mon','Monete d\'oro']].map(([g,l])=>blk(l,VOCI.filter(v=>v.g===g).map(v=>`<div class="voce"><div class="row" style="align-items:center;gap:10px">${v.g==='mon'?vImg(v):''}<div class="sp"><b>${esc(v.n)}</b><div class="small">${v.g==='mon'?String(v.fino).replace('.',',')+' g di oro fino':'titolo '+v.rif}</div></div><span class="q num" id="fq_${v.id}">${eur(quot(m,v.id))}/${v.u==='g'?'g':'pz'}</span></div>
 <div class="g2" style="margin-top:6px">${inp(`coef.${m}.${v.id}.0`,c[m][v.id][0],`Coefficiente C`)}${inp(`coef.${m}.${v.id}.1`,c[m][v.id][1],'Trattenuta T')}</div>
-<div class="vact">${v.g==='mon'?`<label>${v.img?'Cambia foto':'Aggiungi foto'}<input type="file" accept="image/*" data-vimg="${v.id}" hidden></label>`:''}<button class="del" data-rmvoce="${v.id}">Elimina</button></div></div>`).join('')+ap('formule '+ml+' · '+g,'Applica '+l+' · '+ml)+addVoce(g),'full')).join('')}`};
+<div class="vact">${v.g==='mon'?`<label>${v.img?'Cambia foto':'Aggiungi foto'}<input type="file" accept="image/*" data-vimg="${v.id}" hidden></label>`:''}<button class="del" data-rmvoce="${v.id}">Elimina</button></div></div>`).join('')+ap('formule '+ml+' · '+g,'Applica '+l+' · '+ml)+addVoce(g),'full')).join('')}${blk('Oro 18 KT per cambio lingotti',`<p class="small" style="margin:0 0 10px">Prezzo dell'oro 18 KT che il cliente dà in cambio di lingotti e monete (pagina Lingotti e monete). È separato da bonifico e cambio merce.</p>
+<div class="kv"><span>Quotazione originale Gold API</span><b class="num" id="flraw">${eur(R.xau)}/g</b></div>${inpS('lin.0',(S.lin||[0])[0],'Riduzione sul puro','%')}
+<div class="g2" style="margin-top:6px">${inp('lin.1',(S.lin||[0,0])[1],'Coefficiente C')}${inp('lin.2',(S.lin||[0,0,0])[2],'Trattenuta T')}</div>
+<div class="kv"><span>Prezzo oro 18 KT</span><b class="gold num" id="flin">${eur(A&&A.lin18?+A.lin18.prezzo:0)}/g</b></div>
+<p class="small" style="margin:4px 0 0">Puro × (1 − riduzione %) × C − T. Il semaforo della P usa la rivendita e le soglie dell'oro, come in Valutazione.</p>${ap('oro 18 cambio lingotti','Applica Oro 18 KT cambio lingotti')}`,'full')}`};
 V.vendadm=()=>`<h1>Amministrazione vendita</h1><p class="sub">Prezzi di vendita: oreficeria, fedi, monete e lingotti</p><div class="jump"><button data-jump="Vendita oreficeria">Oreficeria</button><button data-jump="Prezzo Fedi">Fedi</button><button data-jump="Vendita monete">Monete</button><button data-jump="Lingotti 750">Lingotti 750</button><button data-jump="Lingotti 999">Lingotti 999</button></div>
 
 ${['oreficeria','fedi'].map(k=>{const p=S.vend[k];return blk(k==='fedi'?'Prezzo Fedi':'Vendita oreficeria',`<div class="g2">${inp(`vend.${k}.calo`,p.calo,'Calo (per mille)')}${inp(`vend.${k}.man`,p.man,'Manifattura')}${inp(`vend.${k}.utile`,p.utile,'Utile')}${inp(`vend.${k}.iva`,p.iva,'IVA %')}${inp(`vend.${k}.sconto`,p.sconto,'Sconto banconota %')}${inp(`vend.${k}.gialla`,p.gialla,'Soglia gialla €/g')}${inp(`vend.${k}.rossa`,p.rossa,'Soglia rossa €/g')}</div>
@@ -487,13 +500,26 @@ const upd=()=>{const qp=$('#qp');if(qp){qp.textContent=eur(puroAcq())+'/g';$('#q
   const qty=v.u==='pz'?Math.round(n):n,pr=nm($('#pv_'+v.id).value),d=$('#pd_'+v.id),pg=$('#pg_'+v.id);if(pg)pg.textContent=qty>0&&pr>0?eur(pr/qty)+(v.u==='pz'?'/pz':'/g'):'';d.dataset.c='';v.code='';if(qty>0&&pr>0){const r=reqProp(v.id,qty,pr);if(r){d.dataset.c=r.colore;v.code=r.codice}}});
   ['oro','arg','mon'].forEach(g=>{const id=lastP[g],v=id&&VOCI.find(x=>x.id===id),el=$('#code_'+g);el.textContent=v&&v.code?v.code:''})}
  if(view==='lingotti'){const L=LING.filter(l=>l.tipo===lt),box=$('#ltb'),key=lt+'|'+L.map(l=>l.id).join(',');if(box.dataset.k!==key){box.dataset.k=key;box.innerHTML=L.length?L.map(l=>`<div class="voce"><div class="row" style="align-items:center">${lingImg(l)}<div class="sp"><div class="n">Lingotto ${fv(l.grammi)} g</div><div class="small num" id="lg_${l.id}"></div></div><b class="gold num" id="lp_${l.id}" style="font-size:19px"></b></div>
-<div class="row" style="margin-top:8px"><input id="lq_${l.id}" data-lq="${l.id}" inputmode="numeric" placeholder="Pezzi" aria-label="Pezzi lingotto ${fv(l.grammi)} g" style="width:112px"><span class="sp"></span><div class="val">Totale<b class="num" id="lt_${l.id}">—</b></div></div></div>`).join(''):'<p class="mut" style="margin:0">Nessun lingotto.</p>';L.forEach(l=>{if(LQ[l.id])$('#lq_'+l.id).value=LQ[l.id]})}
+<div class="row" style="margin-top:8px"><input id="lq_${l.id}" data-lq="${l.id}" inputmode="numeric" placeholder="Pezzi" aria-label="Pezzi lingotto ${fv(l.grammi)} g" style="width:112px"><span class="sp"></span><div class="val">Totale<b class="num" id="lt_${l.id}">—</b></div></div><div class="rsd" id="lr_${l.id}"></div></div>`).join(''):'<p class="mut" style="margin:0">Nessun lingotto.</p>';L.forEach(l=>{if(LQ[l.id])$('#lq_'+l.id).value=LQ[l.id]})}
   L.forEach(l=>{const g=lingP(l),pz=g*l.grammi,q=Math.round(nm($('#lq_'+l.id).value));if(q>0)LQ[l.id]=q;else delete LQ[l.id];$('#lg_'+l.id).textContent=eur(g)+'/g';$('#lp_'+l.id).textContent=eur(pz);$('#lt_'+l.id).textContent=q>0?eur(pz*q):'—'});
-  const R=LING.filter(l=>LQ[l.id]>0).sort((x,y)=>(x.tipo>y.tipo?1:x.tipo<y.tipo?-1:0)||x.grammi-y.grammi);let tot=0,pzt=0;$('#lsumw').hidden=!R.length;
-  $('#lsum').innerHTML=R.length?R.map(l=>{const pz=lingP(l)*l.grammi,q=LQ[l.id],v=pz*q;tot+=v;pzt+=q;return`<div class="lrow"><div class="sp"><b>Lingotto ${fv(l.grammi)} g · ${l.tipo==='999'?'999,9':'750'}</b><div class="small num">${q} × ${eur(pz)}</div></div><span class="tot num">${eur(v)}</span></div>`}).join('')+`<div class="lrow" style="border-top:2px solid var(--band);margin-top:4px;padding-top:12px"><div class="sp"><b>Totale</b><div class="small">${pzt} ${pzt===1?'pezzo':'pezzi'} · ${lcash?'senza IVA':'IVA inclusa'}</div></div><span class="tot num gold" style="font-size:22px">${eur(tot)}</span></div>`:''}
+  const p18=D&&D.lin18?+D.lin18.prezzo||0:0,g18=nm($('#l18g').value),pi=nm($('#l18pv').value),vid=D&&D.lin18&&D.lin18.voce;P18.g=$('#l18g').value;P18.p=$('#l18pv').value;
+  $('#l18q').textContent=eur(p18)+'/g';const val18=g18>0?g18*p18:0;$('#l18v').textContent=g18>0?eur(val18):'—';
+  $('#l18pg').textContent=g18>0&&pi>0?eur(pi/g18)+'/g':'';const pd=$('#l18pd');pd.dataset.c='';let code='';if(vid&&g18>0&&pi>0){const r=reqProp(vid,g18,pi);if(r){pd.dataset.c=r.colore;code=r.codice}}$('#code_l18').textContent=code;
+  const cred=g18>0?(pi>0?pi:val18):0,eg=cred>0?cred/g18:0,gfmt=x=>x.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+  S.coins.forEach(c=>{const pr=coinShow(c),q=Math.round(nm($('#mq_'+c.id).value));if(q>0)MQ[c.id]=q;else delete MQ[c.id];$('#mp_'+c.id).textContent=eur(pr);$('#mt_'+c.id).textContent=q>0?eur(pr*q):'—'});
+  const R=[...LING.filter(l=>LQ[l.id]>0).sort((x,y)=>(x.tipo>y.tipo?1:x.tipo<y.tipo?-1:0)||x.grammi-y.grammi).map(l=>({n:`Lingotto ${fv(l.grammi)} g · ${l.tipo==='999'?'999,9':'750'}`,q:LQ[l.id],pz:lingP(l)*l.grammi,k:lcash?'senza IVA':'con IVA'})),
+   ...S.coins.filter(c=>MQ[c.id]>0).map(c=>({n:c.n,q:MQ[c.id],pz:coinShow(c),k:mcash?'senza IVA':'con IVA'}))];
+  let tot=0,pzt=0;R.forEach(r=>{tot+=r.pz*r.q;pzt+=r.q});const res=cred-tot;
+  const rtxt=cred>0&&R.length?(res>=0?`<span class="rok">Residuo da utilizzare: ${eur(res)}</span>`:`<span class="rko">Differenza da dare: ${eur(-res)} · ${gfmt(-res/eg)} g di oro 18 KT</span>`):'';
+  L.forEach(l=>{$('#lr_'+l.id).innerHTML=LQ[l.id]>0?rtxt:''});S.coins.forEach(c=>{$('#mr_'+c.id).innerHTML=MQ[c.id]>0?rtxt:''});
+  $('#lsumw').hidden=!R.length&&!(cred>0);
+  $('#lsum').innerHTML=(cred>0?`<div class="lrow"><div class="sp"><b>Oro 18 KT del cliente</b><div class="small num">${gfmt(g18)} g × ${eur(eg)}${pi>0?' (P)':''}</div></div><span class="tot num">${eur(cred)}</span></div>`:'')
+   +R.map(r=>`<div class="lrow"><div class="sp"><b>${esc(r.n)}</b><div class="small num">${r.q} × ${eur(r.pz)} · ${r.k}</div></div><span class="tot num">${eur(r.pz*r.q)}</span></div>`).join('')
+   +(R.length?`<div class="lrow" style="border-top:2px solid var(--band);margin-top:4px;padding-top:12px"><div class="sp"><b>Totale lingotti e monete</b><div class="small">${pzt} ${pzt===1?'pezzo':'pezzi'}</div></div><span class="tot num gold" style="font-size:22px">${eur(tot)}</span></div>`:'')
+   +(cred>0&&R.length?`<div class="lrow"><div class="sp">${res>=0?`<b class="rok">Residuo da utilizzare</b>`:`<b class="rko">Differenza da dare</b><div class="small num">pari a ${gfmt(-res/eg)} g di oro 18 KT a ${eur(eg)}/g</div>`}</div><span class="tot num ${res>=0?'rok':'rko'}" style="font-size:20px">${eur(Math.abs(res))}</span></div>`:'')}
  if(view==='vendadm')(S.cadm||[]).forEach(c=>{const e=$('#fm_'+c.id);if(e&&c.on)e.textContent=eur(cadmPrice(c))});
  if(view==='costi')VOCI.forEach(v=>{$('#fr_'+v.id).textContent=eur(riv(v.id))+'/'+(v.u==='g'?'g':'pz')});
- if(view==='formule'){$('#fraw').textContent=eur(R.xau)+'/g';$('#fpur').textContent=eur(puroAcq())+'/g';$('#fag').textContent=eur(R.xag)+'/g';$('#fagr').textContent=eur(agAcq())+'/g';VOCI.forEach(v=>{$('#fq_'+v.id).textContent=eur(quot(fmodo,v.id))+'/'+(v.u==='g'?'g':'pz')})}
+ if(view==='formule'){$('#fraw').textContent=eur(R.xau)+'/g';$('#flraw').textContent=eur(R.xau)+'/g';$('#flin').textContent=eur(A&&A.lin18?+A.lin18.prezzo:0)+'/g';$('#fpur').textContent=eur(puroAcq())+'/g';$('#fag').textContent=eur(R.xag)+'/g';$('#fagr').textContent=eur(agAcq())+'/g';VOCI.forEach(v=>{$('#fq_'+v.id).textContent=eur(quot(fmodo,v.id))+'/'+(v.u==='g'?'g':'pz')})}
  if(view==='vendadm'){['oreficeria','fedi'].forEach(k=>{$('#fv_'+k).textContent=eur(vend(k).iva)+'/g';$('#fc_'+k).textContent=eur(vend(k).cash)+'/g'});LING.forEach(l=>{const e=$('#fl_'+l.id);if(e)e.textContent=eur(l.iva)+'/g · '+eur(l.iva*l.grammi)})}};
 const hide=()=>{clearTimeout(hideT);const b=$('#vbig');if(b){$('#vtb').innerHTML='';b.textContent='••••,•• €';delete b.dataset.show;$('#vhint').textContent='Tocca per vedere';$('#veye').innerHTML=svg(I.eye,16)}};
 
@@ -504,7 +530,7 @@ const drawSide=()=>{const n=S.cart.righe.length,ini=me.n.split(' ').map(w=>w[0])
  $('#side').innerHTML=`<div class="top"><div class="wm">CARLA<b>ORO</b></div><button class="closeX" id="closeX" aria-label="Chiudi menu">×</button></div>
 <div class="prof"><span class="av">${esc(ini)}</span><div><b>${esc(me.n)}</b><div class="r">${me.creator?'Creator':me.r==='amministratore'?'Amministratore':'Collaboratore'}</div>${D&&D.azienda?`<div class="small" style="margin-top:2px">${esc(D.azienda.nome)}</div>`:''}</div></div>
 ${mi('vendita','Vendita oro','Prezzo al grammo',I.gem,'wide')}${mi('valutazione','Valutazione','Oro usato, argento e monete',I.bal,'wide')}${mi('carrello','Carrello',n?n+(n===1?' voce':' voci'):'Vuoto',I.bag,'wide')}${mi('archivio','Archivio','Preventivi',I.book,'wide')}
-${mi('lingotti','Lingotti','Prezzi 750 e 999',I.box)}${mi('monete','Monete','Prezzi al pubblico',I.coin)}
+${mi('lingotti','Lingotti e monete','Prezzi 750, 999 e monete',I.box)}
 ${isAdm()?'<div class="sep">AMMINISTRAZIONE</div>'+mi('vendadm','Amministrazione vendita','Oreficeria, fedi, monete, lingotti',I.gem)+mi('formule','Amministrazione acquisto','Riduzioni e formule dell\'usato',I.sliders)+mi('costi','Amministrazione costi','Quanto pagano a te e semaforo',I.tag)+mi('utenti','Amministrazione utenti',(k=>k?(k===1?'1 richiesta in attesa':k+' richieste in attesa'):'')(S.users.filter(x=>x.s==='in_attesa').length),I.users)+mi('collab','Profili collaboratori','',I.card):''}
 ${me.creator?'<div class="sep">CREATOR</div>'+mi('creator','Creator Console',(k=>k?k+' pending':'All jewelers')(CR.filter(a=>a.stato==='in_attesa').length),I.users):''}<div class="sep">ACCOUNT</div>${mi('personale','Area personale','Profilo e preferenze',I.user)}
 <div class="sp"></div><button class="mi" id="logout2"><span class="ib" style="background:none;color:var(--mut)">${svg(I.out,19)}</span><span class="tt" style="font-weight:500">Esci</span></button>`};
@@ -647,7 +673,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
  if(d.fmodo){fmodo=d.fmodo;go0(view);return}
  if(d.lt){lt=d.lt;lcash=lt==='999';go('lingotti');return}
  if(t.id==='mcash'){mcash=!mcash;t.classList.toggle('on',mcash);t.setAttribute('aria-pressed',mcash);upd();return}
- if(t.id==='lazz'){LQ={};document.querySelectorAll('[data-lq]').forEach(e=>e.value='');upd();return}
+ if(t.id==='lazz'){LQ={};MQ={};P18={g:'',p:'',open:false};document.querySelectorAll('[data-lq],[data-mq],[data-l18]').forEach(e=>e.value='');$('#l18pp').hidden=true;$('#l18p').classList.remove('on');upd();return}
+ if(t.id==='l18p'){const pp=$('#l18pp');pp.hidden=!pp.hidden;P18.open=!pp.hidden;t.classList.toggle('on',P18.open);if(P18.open)$('#l18pv').focus();upd();return}
  if(t.id==='lcash'){lcash=!lcash;t.classList.toggle('on',lcash);t.setAttribute('aria-pressed',lcash);upd();return}
  if(d.th!==undefined){if(d.th)document.documentElement.dataset.theme=d.th;else delete document.documentElement.dataset.theme;go('personale');return}
  if(t.id==='logout'||t.id==='logout2'){$('#app').classList.remove('menu');try{await sb.auth.signOut()}catch(e){}me.id='';me.n='';me.r='';me.creator=false;CR=[];A=null;D=null;S.prev=[];S.users=[];showLogin();return}
@@ -702,7 +729,7 @@ document.addEventListener('input',e=>{const t=e.target;t.classList.remove('err')
    l.innerHTML=r.map(a=>`<button data-azpick="${encodeURIComponent(JSON.stringify(a))}"><b>${esc(a.nome)}</b><small>${esc(a.citta)} · ${esc(a.codice)}</small></button>`).join('')+(r.length?'':'<button disabled><small>Nessuna gioielleria trovata</small></button>');l.hidden=false},250);return}if(t.dataset.k){const sec=t.closest('.grp')||t.closest('.blk'),b=sec.querySelector('[data-apply]'),sv=sec.querySelector('.saved');b.classList.add('dirty');sv.hidden=false;sv.className='saved small';sv.textContent='Modifiche non ancora salvate';return}
  if(t.id==='asrch'){aq=t.value;drawA();return}
  if(t.dataset.prop)lastP[t.dataset.g]=t.dataset.prop;
- if(t.id==='vg'||t.id==='vc'||t.dataset.val||t.dataset.prop||t.dataset.mq||t.dataset.lq)upd()});
+ if(t.id==='vg'||t.id==='vc'||t.dataset.val||t.dataset.prop||t.dataset.mq||t.dataset.lq||t.dataset.l18)upd()});
 
 const newImg={};
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
@@ -727,6 +754,7 @@ const payload=l=>{
  if(l==='vendita monete')return[['monete_vendita',{voci:(S.cadm||[]).filter(c=>c.on).map(c=>({id:c.id,ricarico:c.ric}))}]];
  if(l==='lingotti 750'||l==='lingotti 999'){const tp=l.slice(-3),L=S.ling[tp];return[['lingotti',{tipo:tp,iva:L.iva,tagli:Object.entries(L.t).map(([id,x])=>({id,man:x[0],utile:x[1]}))}]]}
  if(l==='rivendita metalli'||l==='rivendita monete'){const mon=l==='rivendita monete';return[['rivendita',{voci:VOCI.filter(v=>(v.g==='mon')===mon&&S.riv[v.id]).map(v=>({id:v.id,c:S.riv[v.id][0],t:S.riv[v.id][1]}))}]]}
+ if(l==='oro 18 cambio lingotti')return[['lingotti_oro18',{rid:S.lin[0],c:S.lin[1],t:S.lin[2]}]];
  if(l==='semaforo')return[['semaforo',{oro:S.sem.oro,argento:S.sem.arg,moneta:S.sem.mon}]];
  return[]};
 let npShown=false;const showNewPw=()=>{if(npShown)return;npShown=true;$('#splash').style.display='none';$('#login').hidden=true;modal(`<div class="bh">Nuova password</div><div class="bb">${pwf('np1','Nuova password','new-password','Es. Gioielli2026')}${pwf('np2','Conferma password','new-password','Ripeti la password')}${pwCk('np1')}<button class="btn" id="npsave">Salva password</button></div>`)};
